@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra navegable: plataforma para estudios contables</title>
+<style>
+/*
+ VOICE: sobria, de oficina contable; la misma interfaz que la plataforma real.
+ IDEA: una copia navegable del producto, con un estudio y un cliente ficticios.
+ PICTURE: las pantallas mismas (Inicio, pedidos, documentos, portal).
+ COLOUR and TYPE: petróleo #0d4950 en el menú, fondo gris claro, IBM Plex Sans o la del sistema.
+ LAYOUT: menú lateral en la compu, menú desplegable en el celu; barra de muestra arriba.
+*/
+:root{
+  --b50:#eef6f6;--b100:#d7e9ea;--b200:#b0d3d5;--b300:#7fb2b6;--b400:#4c8f95;--b500:#2a737a;--b600:#0f5c66;--b700:#0d4950;--b800:#0a3a40;--b900:#082e33;--b950:#051e21;
+  --z50:#f7f8f8;--z100:#eef1f1;--z200:#e1e6e6;--z300:#cdd6d6;--z400:#9aa6a8;--z500:#667376;--z600:#55636a;--z700:#3c4a4d;--z800:#283437;--z900:#1d2b2e;
+  --w50:#fdf3e9;--w100:#fbe6d4;--w500:#d9822b;--w700:#8a4510;
+  --red50:#fef2f2;--red200:#fecaca;--red700:#b91c1c;--red800:#991b1b;
+  --g100:#dcfce7;--g700:#15803d;--g800:#166534;
+  --v50:#f5f3ff;--v800:#5b21b6;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--z50);color:var(--z900);font:15px/1.5 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.2}
+h1{font-size:clamp(22px,3vw,28px);font-weight:600;letter-spacing:-.01em}
+h2{font-size:17px;font-weight:600}
+p{margin:0}
+.muted{color:var(--z600)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* barra de la muestra */
+.demo{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px max(2vw,12px);background:var(--b950);color:var(--b50);font-size:13px}
+.demo b{font-weight:600;color:#fff}
+.demo .sp{flex:1}
+.demo button,.demo a.btn-d{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:7px;padding:4px 10px;min-height:32px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.demo button:hover,.demo a.btn-d:hover{background:rgba(255,255,255,.18)}
+.demo .on{background:#fff;color:var(--b800);border-color:#fff;font-weight:600}
+@media(max-width:640px){.demo .hide-sm{display:none!important}}
+@media(max-width:1023px){.demo{position:static}}
+
+/* armazón del estudio */
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 46px)}
+.side{background:var(--b700);color:var(--b50);padding:18px 12px;display:flex;flex-direction:column;gap:20px;position:sticky;top:46px;height:calc(100vh - 46px);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.logo{width:36px;height:36px;border-radius:9px;background:#fff;color:var(--b700);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.brand .n{font-weight:600;color:#fff;line-height:1.2;font-size:14px}
+.brand .s{font-size:12px;color:var(--b200)}
+.navg{display:flex;flex-direction:column;gap:2px}
+.navg .gl{padding:0 12px 6px;font-size:12px;font-weight:600;color:var(--b200)}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:9px;text-decoration:none;font-weight:500;color:var(--b50);transition:background .15s}
+.nav a:hover{background:rgba(255,255,255,.1)}
+.nav a[aria-current]{background:#fff;color:var(--b700);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.nav a .cnt{margin-left:auto;font-size:12px;background:rgba(255,255,255,.16);border-radius:99px;padding:0 8px}
+.nav a[aria-current] .cnt{background:var(--b100)}
+.userbox{margin-top:auto;border-top:1px solid rgba(255,255,255,.15);padding:14px 6px 0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.userbox .who{color:#fff;font-weight:600}
+.userbox a{color:var(--b100);text-decoration:none;display:flex;align-items:center;gap:8px;min-height:36px}
+.userbox a:hover{color:#fff}
+.main{padding:clamp(18px,3vw,36px) clamp(16px,3vw,40px) 60px;max-width:1280px;width:100%}
+.topbar{display:none}
+@media(max-width:1023px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--b700);color:#fff;position:sticky;top:0;z-index:30}
+  .topbar .n{font-weight:600;flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+.menu-btn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-weight:600;cursor:pointer}
+.drawer{position:fixed;inset:0;z-index:60}
+.drawer .bg{position:absolute;inset:0;background:rgba(5,30,33,.5);animation:fade .2s}
+.drawer .pnl{position:absolute;inset:0 auto 0 0;width:min(20rem,86vw);background:var(--b700);color:var(--b50);padding:16px 12px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;animation:slide .22s ease-out;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.icon-btn{width:44px;height:44px;border-radius:9px;display:grid;place-items:center;border:0;background:none;color:#fff;cursor:pointer}
+.icon-btn:hover{background:rgba(255,255,255,.1)}
+
+/* piezas */
+.card{background:#fff;border:1px solid var(--z200);border-radius:12px;box-shadow:0 1px 2px rgba(16,40,44,.04)}
+.pad{padding:18px 20px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px}
+.head p{margin-top:4px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.stackv{display:flex;flex-direction:column;gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.nolab{table-layout:fixed}.nolab td:nth-child(1),.nolab td:nth-child(2){width:38%}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.kpi{display:block;text-decoration:none;padding:16px 18px;transition:transform .15s,box-shadow .15s,border-color .15s}
+a.kpi:hover{transform:translateY(-2px);border-color:var(--b300);box-shadow:0 6px 18px rgba(16,40,44,.08)}
+.kpi .l{font-size:13px;color:var(--z600)}
+.kpi .v{font-size:clamp(24px,3vw,30px);font-weight:600;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .v.warn{color:var(--w700)}
+.kpi .s{font-size:12.5px;color:var(--z600);margin-top:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--b600);background:var(--b600);color:#fff;font-weight:600;text-decoration:none;cursor:pointer;transition:background .15s;white-space:nowrap}
+.btn:hover{background:var(--b700)}
+.btn.sec{background:#fff;color:var(--b700);border-color:var(--z300)}
+.btn.sec:hover{background:var(--b50)}
+.btn.warnb{background:#fff;color:var(--w700);border-color:var(--w500)}
+.btn.warnb:hover{background:var(--w50)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13.5px}
+.lnk{color:var(--b700);font-weight:500;text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;cursor:pointer}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--b700);text-decoration:none;font-size:14px;font-weight:500;margin-bottom:10px}
+.badge{flex:none;display:inline-flex;align-items:center;white-space:nowrap;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:500;background:var(--z100);color:var(--z700)}
+.s-r{background:var(--b50);color:var(--b800)}
+.s-v{background:var(--v50);color:var(--v800)}
+.s-a{background:var(--g100);color:var(--g800)}
+.s-o{background:var(--w100);color:var(--w700)}
+.s-p{background:var(--z100);color:var(--z700)}
+.s-n{background:var(--z100);color:var(--z500)}
+.s-late{background:var(--red50);color:var(--red800)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--z300);background:#fff;cursor:pointer;font-size:13.5px}
+.chip[aria-pressed=true]{background:var(--b700);border-color:var(--b700);color:#fff;font-weight:600}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label,.field .lb{font-size:13.5px;font-weight:500;color:var(--z800)}
+.field .h{font-size:12.5px;color:var(--z500)}
+input[type=text],input[type=email],input[type=password],input[type=search],select,textarea{width:100%;min-height:42px;border:1px solid var(--z300);border-radius:9px;background:#fff;padding:8px 12px;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--b500);outline-offset:2px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form .full{grid-column:1/-1}
+@media(max-width:640px){.form{grid-template-columns:minmax(0,1fr)}}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--b600)}
+
+/* tablas */
+.tw{overflow:hidden;border:1px solid var(--z200);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:var(--z50);text-align:left;font-weight:500;color:var(--z600);padding:10px 16px;border-bottom:1px solid var(--z200);font-size:13px;white-space:nowrap}
+td{padding:11px 16px;border-bottom:1px solid var(--z100);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.clk{cursor:pointer;transition:background .12s}
+tbody tr.clk:hover{background:var(--z50)}
+td.r,th.r{text-align:right}
+td a.t{font-weight:500;text-decoration:none}
+td a.t:hover{text-decoration:underline}
+@media(max-width:700px){
+  table{font-size:14px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--z100)}
+  .stack tbody tr:last-child{border-bottom:0}
+  .stack td{display:flow-root;border:0;padding:3px 0 3px 104px;text-align:left}
+  .stack td::before{content:attr(data-l);float:left;width:96px;margin-left:-104px;color:var(--z500);font-size:12.5px;line-height:1.5;padding-top:1px}
+  .stack td:empty{display:none}
+  .stack td.r{text-align:left}
+  .nolab td{padding-left:0}.nolab td:nth-child(1),.nolab td:nth-child(2){width:auto}
+  .revdoc>div:last-child{order:-1}.nolab td::before{display:none}
+}
+
+/* barras */
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--z100)}
+.bar>div{height:100%;animation:growx .8s ease-out both;transform-origin:left}
+.prog{height:6px;border-radius:99px;background:var(--z100);overflow:hidden;width:100%}
+.prog>div{height:100%;background:var(--b600);border-radius:99px;animation:growx .7s ease-out both;transform-origin:left}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--z700);margin-top:10px;padding:0;list-style:none}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.cols{display:flex;align-items:flex-end;gap:10px;height:170px;border-bottom:1px solid var(--z200);margin-top:14px}
+.cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.cols .c i{display:block;width:100%;max-width:36px;border-radius:6px 6px 0 0;background:var(--b200);animation:growy .8s ease-out both;transform-origin:bottom}
+.cols .c.now i{background:var(--b600)}
+.cols .c b{font-size:12px;font-weight:400;color:var(--z600)}
+.colx{display:flex;gap:10px;font-size:11.5px;color:var(--z500);margin-top:5px}
+.colx span{flex:1;text-align:center}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--z100)}
+.list li:first-child{border-top:0}
+.list a.li,.list .li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;text-decoration:none}
+.list a.li:hover{background:var(--z50)}
+
+/* documento */
+.preview{background:var(--z100);border-radius:10px;padding:18px;display:grid;place-items:center}
+.preview svg{width:100%;max-width:340px;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.12))}
+.note{border-radius:10px;padding:10px 12px;font-size:14px}
+.note.obs{background:var(--w50);border:1px solid var(--w100);color:var(--w700)}
+.note.red{background:var(--red50);border:1px solid var(--red200);color:var(--red800)}
+.note.info{background:var(--b50);border:1px solid var(--b100);color:var(--b800)}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--z200)}
+.tl li{position:relative;padding:0 0 12px 8px;font-size:13.5px}
+.tl li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:99px;background:var(--b300);border:2px solid #fff}
+
+/* portal */
+.ptop{background:#fff;border-bottom:1px solid var(--z200)}
+.ptop .in{max-width:820px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.ptop .logo{background:var(--b700);color:#fff}
+.ptabs{max-width:820px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow-x:auto}
+.ptabs a{flex:none;padding:10px 12px;min-height:44px;display:flex;align-items:center;text-decoration:none;color:var(--z600);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.ptabs a[aria-current]{color:var(--b700);border-color:var(--b600);font-weight:600}
+.pmain{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+.preq{overflow:hidden;margin-bottom:28px}
+.preq header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;padding:12px 16px;background:var(--z50);border-bottom:1px solid var(--z200)}
+.pitem{padding:16px;border-top:1px solid var(--z100);display:flex;flex-direction:column;gap:10px}
+.pitem:first-of-type{border-top:0}
+.upl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.upl label.btn input{display:none}
+details.dl{padding:12px 16px;border-top:1px solid var(--z100)}
+details.dl:first-child{border-top:0}
+details.dl summary{list-style:none;display:flex;justify-content:space-between;gap:12px;cursor:pointer}
+details.dl summary::-webkit-details-marker{display:none}
+details.dl[open] .q{display:none}
+.q{flex:none}
+
+/* ingreso */
+.auth{min-height:calc(100vh - 46px);display:grid;place-items:center;padding:28px 16px;background:linear-gradient(160deg,var(--b50),var(--z50) 55%)}
+.authc{width:100%;max-width:420px;padding:28px}
+.pick{max-width:940px;width:100%}
+.pick h1{font-size:clamp(26px,4vw,40px);line-height:1.1;text-wrap:balance}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+@media(max-width:720px){.picks{grid-template-columns:minmax(0,1fr)}}
+.pc{padding:22px;display:flex;flex-direction:column;gap:12px}
+.pc .ic{width:48px;height:48px;border-radius:12px;background:var(--b700);color:#fff;display:grid;place-items:center}
+.pc .ic svg{width:26px;height:26px}
+.pc ul{margin:0;padding-left:18px;color:var(--z700);font-size:14px}
+.pc .acts{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
+.otp{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.otp input{width:44px;text-align:center;font-size:20px;padding:6px 0}
+
+/* aviso */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;background:var(--z900);color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:min(520px,92vw);animation:rise .25s ease-out}
+.empty{padding:24px;text-align:center;color:var(--z600);font-size:14px}
+
+/* movimiento */
+.rise{animation:rise .45s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+@keyframes slide{from{transform:translateX(-100%)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes growy{from{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/* ---------- utilidades ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const D = (y, m, d) => new Date(y, m - 1, d);
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const TODAY = D(2026, 11, 27);
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DAYS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const dm = d => `${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+const dmy = d => `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+const dshort = d => `${d.getDate()}/${d.getMonth() + 1}`;
+const dlong = d => `${DAYS[d.getDay()]} ${dm(d)}`;
+const period = (y, m) => `${MONTHS[m - 1][0].toUpperCase()}${MONTHS[m - 1].slice(1)} ${y}`;
+const ago = d => { const n = Math.round((TODAY - d) / 864e5); return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : n < 7 ? `hace ${n} días` : dshort(d); };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+const ICONS = {
+  home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  requests:'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 11h7M8.5 15h7M8.5 19h4',
+  documents:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  calendar:'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2',
+  metrics:'M5 20v-8M11 20V5M17 20v-11M3 20h18',
+  clients:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a7 7 0 0 1 14 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a7 7 0 0 0-4-6.3',
+  templates:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  team:'M15 20v-1a5 5 0 0 0-10 0v1M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M22 11h-6',
+  shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+  menu:'M4 7h16M4 12h16M4 17h16', close:'M6 6l12 12M18 6L6 18',
+  logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', upload:'M12 16V4M7 9l5-5 5 5M4 17v3h16v-3',
+  check:'M5 12l5 5 9-10', search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5',
+  mail:'M3 6h18v12H3zM3 7l9 6 9-6', back:'M15 18l-6-6 6-6',
+  building:'M4 21V5l8-3v19M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2M2 21h20',
+  user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+
+/* ---------- datos ficticios ---------- */
+const CATS = {ventas:'Ventas y comprobantes emitidos',compras:'Compras y gastos',extractos:'Extractos bancarios y billeteras',retenciones:'Retenciones y percepciones',impuestos:'Pagos de impuestos',sueldos:'Sueldos y cargas sociales',otros:'Otros'};
+const REGIMES = {MONOTRIBUTO:'Monotributo',RESPONSABLE_INSCRIPTO:'Responsable inscripto',EXENTO:'Exento',NO_ALCANZADO:'No alcanzado'};
+const ROLES = {OWNER:'Titular',ADMIN:'Administración',ACCOUNTANT:'Contador/a',ASSISTANT:'Asistente'};
+const ST = {p:'Falta',r:'Recibido',v:'En revisión',a:'Aprobado',o:'Observado',n:'No corresponde'};
+const OBL = {
+  CUOTA:{label:'Monotributo: cuota mensual',client:'Cuota del monotributo',explain:p=>`Es el pago mensual del monotributo de ${p}: incluye el impuesto, la jubilación y la obra social. Si tenés débito automático, se debita solo; si no, pagalo antes de esa fecha.`},
+  RECAT:{label:'Monotributo: recategorización semestral',client:'Revisión de tu categoría del monotributo',explain:()=>'Cada seis meses hay que revisar si lo que facturaste en los últimos 12 meses (y otros parámetros, como alquileres o superficie) sigue dentro de tu categoría. El estudio lo revisa con tus comprobantes; si te corresponde otra categoría, cambia la cuota.'},
+  IVA:{label:'IVA: declaración jurada mensual',client:'Declaración de IVA',explain:p=>`Es la declaración mensual de IVA de ${p}. El estudio la prepara con tus comprobantes de compras y ventas; si hay saldo a pagar, te avisa cómo pagarlo.`},
+  F931:{label:'Cargas sociales: F.931',client:'Cargas sociales de tus empleados',explain:p=>`Es la declaración mensual de aportes y contribuciones de tus empleados de ${p} (formulario 931). El estudio la prepara con las novedades de sueldos; si hay que pagar, te avisa.`},
+};
+
+function seed() {
+  const templates = [
+    {id:'mono',name:'Monotributista: pedido mensual',items:[
+      {label:'Facturas emitidas del mes',cat:'ventas',req:true,desc:'Las que hiciste en ARCA o con tu sistema de facturación.'},
+      {label:'Comprobante de pago del monotributo',cat:'impuestos',req:true},
+      {label:'Comprobante de pago de Ingresos Brutos',cat:'impuestos',req:true,desc:'El VEP o el ticket de pago del régimen simplificado.'},
+      {label:'Resumen de cuentas bancarias y billeteras virtuales',cat:'extractos',req:true,desc:'Cuentas del banco, Mercado Pago, Ualá, etc.'}]},
+    {id:'ri',name:'Responsable inscripto: pedido mensual',items:[
+      {label:'Facturas de venta emitidas',cat:'ventas',req:true},
+      {label:'Facturas de compra y gastos',cat:'compras',req:true},
+      {label:'Extractos bancarios del mes',cat:'extractos',req:true},
+      {label:'Retenciones y percepciones sufridas (IVA, Ganancias, Ingresos Brutos)',cat:'retenciones',req:true},
+      {label:'Comprobantes de pago de impuestos',cat:'impuestos',req:false}]},
+    {id:'soc',name:'Sociedad: pedido mensual',items:[
+      {label:'Facturas de venta emitidas',cat:'ventas',req:true},
+      {label:'Facturas de compra y gastos',cat:'compras',req:true},
+      {label:'Extractos de todas las cuentas bancarias',cat:'extractos',req:true},
+      {label:'Retenciones y percepciones sufridas (IVA, Ganancias, Ingresos Brutos)',cat:'retenciones',req:true},
+      {label:'Resúmenes de tarjetas de crédito de la empresa',cat:'compras',req:false},
+      {label:'Movimientos de caja o fondo fijo',cat:'otros',req:false},
+      {label:'Cuotas y resúmenes de préstamos',cat:'extractos',req:false}]},
+    {id:'emp',name:'Empleador: novedades del mes',items:[
+      {label:'Novedades de sueldos',cat:'sueldos',req:true,desc:'Altas, bajas, horas extra, licencias y adelantos.'},
+      {label:'Recibos de sueldo firmados del mes anterior',cat:'sueldos',req:false},
+      {label:'Comprobantes de pago de cargas sociales (F.931) y sindicato',cat:'sueldos',req:true}]},
+  ];
+  const members = [
+    {id:'m1',name:'Marina Ferreyra',email:'marina@estudioferreyra.demo',role:'OWNER',mfa:true},
+    {id:'m2',name:'Pablo Ortiz',email:'pablo@estudioferreyra.demo',role:'ACCOUNTANT',mfa:true},
+    {id:'m3',name:'Sofía Benítez',email:'sofia@estudioferreyra.demo',role:'ACCOUNTANT',mfa:true},
+    {id:'m4',name:'Carla Méndez',email:'carla@estudioferreyra.demo',role:'ADMIN',mfa:true},
+    {id:'m5',name:'Julián Ríos',email:'julian@estudioferreyra.demo',role:'ASSISTANT',mfa:true},
+  ];
+  const invites = [{id:'i1',email:'lucas.ramos@ejemplo.demo',role:'ASSISTANT',sent:D(2026,11,25)}];
+  // [id, nombre, cuit, persona, condición, cat, empleador, actividad, responsable, perfil de pedido, mail]
+  const raw = [
+    ['c1','Lucía Gómez','27-31456789-4','HUMANA','MONOTRIBUTO','D',false,'Diseño gráfico','m2','rapo','lucia.gomez@ejemplo.demo'],
+    ['c2','Panadería La Espiga SRL','30-71234567-8','JURIDICA','RESPONSABLE_INSCRIPTO','',true,'Elaboración de productos de panadería','m1','aaaarnnapr','administracion@laespiga.demo'],
+    ['c3','Martín Sosa','20-28765432-1','HUMANA','MONOTRIBUTO','B',false,'Plomería e instalaciones','m5','pppp','martin.sosa@ejemplo.demo'],
+    ['c4','Ferretería Del Centro SA','30-70987654-3','JURIDICA','RESPONSABLE_INSCRIPTO','',true,'Venta minorista de artículos de ferretería','m2','aaaaannaaa','compras@ferreteriadelcentro.demo'],
+    ['c5','Valeria Acosta','27-33221144-6','HUMANA','MONOTRIBUTO','F',false,'Psicología','m3','aaaa','valeria.acosta@ejemplo.demo'],
+    ['c6','Transportes Ruta 8 SRL','30-71555666-0','JURIDICA','RESPONSABLE_INSCRIPTO','',true,'Transporte de cargas','m1','avrpnnnapa','oficina@ruta8.demo'],
+    ['c7','Diego Fernández','20-25111333-9','HUMANA','RESPONSABLE_INSCRIPTO','',false,'Servicios jurídicos','m3','aaaav','dfernandez@ejemplo.demo'],
+    ['c8','Rosa Medina (Kiosco El Sol)','27-40123987-2','HUMANA','MONOTRIBUTO','A',false,'Kiosco y almacén','m5','aaaa','kioscoelsol@ejemplo.demo'],
+    ['c9','Arq. Esteban Pereyra','20-29888777-5','HUMANA','RESPONSABLE_INSCRIPTO','',false,'Servicios de arquitectura','m2','rrppn','estudio.pereyra@ejemplo.demo'],
+    ['c10','Agroinsumos Pilar SA','30-71888999-7','JURIDICA','RESPONSABLE_INSCRIPTO','',true,'Venta de insumos agropecuarios','m1','aaaaaaaaaa','contaduria@agroinsumos.demo'],
+    ['c11','Camila Torres','27-38555222-0','HUMANA','MONOTRIBUTO','C',false,'Clases de inglés','m3','aaoa','camila.torres@ejemplo.demo'],
+    ['c12','Bodegón Don Ernesto SRL','30-71444333-1','JURIDICA','RESPONSABLE_INSCRIPTO','',true,'Restaurante','m2','vvaannaaav','bodegon@donernesto.demo'],
+    ['c13','Nicolás Herrera','20-35666777-8','HUMANA','MONOTRIBUTO','E',false,'Desarrollo de software','m3','aaar','nico.herrera@ejemplo.demo'],
+    ['c14','Sergio Luna (Gimnasio Fuerza Norte)','20-27444555-6','HUMANA','MONOTRIBUTO','G',true,'Gimnasio','m5','aaapapa','fuerzanorte@ejemplo.demo'],
+    ['c15','Raúl Domínguez','20-22333444-0','HUMANA','MONOTRIBUTO','A',false,'Taller de bicicletas','m5','','raul.dominguez@ejemplo.demo'],
+  ];
+  let rnd = 7; const r = n => (rnd = (rnd * 9301 + 49297) % 233280, Math.floor(rnd / 233280 * n));
+  const clients = [], requests = [], docs = [];
+  const fileName = (cat, i) => ({ventas:['facturas-emitidas-nov.pdf','ventas-noviembre.pdf','libro-iva-ventas.xlsx'],compras:['facturas-compras-nov.pdf','gastos-noviembre.zip','IMG_2214.jpg'],extractos:['resumen-banco-nov.pdf','extracto-cta-cte.pdf','movimientos-mercadopago.pdf'],retenciones:['retenciones-nov.pdf','percepciones-iibb.pdf'],impuestos:['vep-pagado.pdf','IMG_4410.jpg','ticket-pago.pdf'],sueldos:['novedades-noviembre.xlsx','recibos-firmados.pdf','f931-pagado.pdf'],otros:['caja-chica.xlsx']}[cat] || ['archivo.pdf'])[i % 3] || 'archivo.pdf';
+  raw.forEach(([id,name,cuit,person,regime,cat,emp,activity,resp,profile,email], ci) => {
+    const tpl = regime === 'MONOTRIBUTO' ? ['mono'] : person === 'JURIDICA' ? ['soc'] : ['ri'];
+    if (emp) tpl.push('emp');
+    const c = {id,name,cuit,person,regime,cat,emp,activity,resp,email,phone:`11 ${4000 + ci * 137}-${pad(ci * 7 % 100)}${pad(ci * 13 % 100)}`,iibb:ci % 4 === 0 ? 'CABA' : 'PBA',status:profile ? 'ACTIVE' : 'INACTIVE',tpl,notes:ci === 1 ? 'Prefiere que le escriban por WhatsApp a la tarde.' : '',portal:[],created:D(2026,9,1 + ci),fyEnd:person === 'JURIDICA' ? 12 : ''};
+    if (id === 'c1') c.portal.push({name:'Lucía Gómez',email,active:true});
+    if (['c2','c4','c5','c6','c7','c9','c10','c11','c12','c13','c14'].includes(id)) c.portal.push({name:name.split(' ')[0],email,active:true});
+    clients.push(c);
+    if (!profile) return;
+    const items = tpl.flatMap(t => templates.find(x => x.id === t).items).map((it, ii) => {
+      const s = profile[ii] || 'a';
+      const item = {id:`${id}-${ii}`,label:it.label,cat:it.cat,req:it.req,desc:it.desc || '',na:s === 'n',docId:null,clientNote:''};
+      if ('ravo'.includes(s)) {
+        const did = `d${docs.length + 1}`;
+        const at = addDays(TODAY, -(1 + r(24)));
+        const viaPortal = c.portal.length > 0 && r(10) < 8;
+        const who = viaPortal ? c.portal[0].name : members.find(m => m.id === resp).name;
+        const fn = fileName(it.cat, r(3));
+        const d = {id:did,clientId:id,itemId:item.id,title:it.label,cat:it.cat,period:'Noviembre 2026',status:s,source:viaPortal ? 'portal' : 'estudio',
+          files:[{name:fn,size:`${(0.2 + r(40) / 10).toFixed(1).replace('.', ',')} MB`,at,by:who}],notes:[],history:[{at,by:who,text:viaPortal ? 'Lo subió desde el portal' : 'Lo cargó el estudio'}]};
+        if (s === 'v' || s === 'a' || s === 'o') d.history.push({at:addDays(at, 1),by:members.find(m => m.id === resp).name,text:'Empezó la revisión'});
+        if (s === 'a') d.history.push({at:addDays(at, 1),by:members.find(m => m.id === resp).name,text:'Aprobado'});
+        if (s === 'o') {
+          const body = id === 'c1' ? 'Falta la página 2 del resumen de Mercado Pago (movimientos del 15 al 30).' : 'La foto salió borrosa y no se lee el CUIT del comprobante. ¿La podés sacar de nuevo?';
+          d.notes.push({by:members.find(m => m.id === resp).name,body,at:addDays(at, 1),kind:'obs'});
+          d.history.push({at:addDays(at, 1),by:members.find(m => m.id === resp).name,text:'Observado'});
+        }
+        docs.push(d); item.docId = did;
+      }
+      return item;
+    });
+    requests.push({id:`r-${id}`,clientId:id,period:'Noviembre 2026',due:D(2026,12,10),created:D(2026,11,1),items});
+  });
+  docs.push({id:`d${docs.length + 1}`,clientId:'c2',itemId:null,title:'Contrato social y última modificación',cat:'otros',period:'Sin período',status:'a',source:'estudio',files:[{name:'contrato-social.pdf',size:'2,4 MB',at:D(2026,9,3),by:'Marina Ferreyra'}],notes:[],history:[{at:D(2026,9,3),by:'Marina Ferreyra',text:'Lo cargó el estudio'},{at:D(2026,9,3),by:'Marina Ferreyra',text:'Aprobado'}]});
+  docs.push({id:`d${docs.length + 1}`,clientId:'c1',itemId:null,title:'Constancia de inscripción en ARCA',cat:'otros',period:'Sin período',status:'a',source:'estudio',files:[{name:'constancia-arca.pdf',size:'0,3 MB',at:D(2026,10,2),by:'Pablo Ortiz'}],notes:[],history:[{at:D(2026,10,2),by:'Pablo Ortiz',text:'Lo cargó el estudio'},{at:D(2026,10,2),by:'Pablo Ortiz',text:'Aprobado'}]});
+  // vencimientos ya presentados: todos los pasados salvo dos
+  const done = new Set();
+  return {templates, members, invites, clients, requests, docs, done, overdueSeed:['c3:CUOTA:2026-11','c6:IVA:2026-10'], mfaPortal:false, otherSessions:2};
+}
+
+let S = seed();
+const ui = {docFilter:'todos', reqFilter:'todos', clientQ:'', clientReg:'todos', dlFilter:'todos', docQ:'', drawer:false, observe:false, toast:'', portalNoteOpen:{}, mfaSetup:false, lastRoute:''};
+
+/* ---------- reglas derivadas ---------- */
+const client = id => S.clients.find(c => c.id === id);
+const doc = id => S.docs.find(d => d.id === id);
+const member = id => S.members.find(m => m.id === id);
+const itemStatus = it => it.na ? 'n' : it.docId ? doc(it.docId).status : 'p';
+function reqInfo(r) {
+  const st = r.items.map(itemStatus);
+  const total = r.items.length;
+  const done = st.filter(s => s === 'a' || s === 'n').length;
+  const ready = st.filter(s => s !== 'p').length;
+  const missing = r.items.filter((it, i) => (st[i] === 'p' && it.req) || st[i] === 'o').length;
+  const allOk = r.items.every((it, i) => st[i] === 'a' || st[i] === 'n' || (st[i] === 'p' && !it.req));
+  return {total, done, ready, missing, state: allOk ? 'done' : missing ? 'waiting' : 'review'};
+}
+const REQ_STATE = {done:['Completo','s-a'],waiting:['Falta del cliente','s-o'],review:['En revisión del estudio','s-v']};
+const activeClients = () => S.clients.filter(c => c.status === 'ACTIVE');
+const reqOf = cid => S.requests.find(r => r.clientId === cid);
+
+function nextBusiness(d) { while (d.getDay() === 0 || d.getDay() === 6) d = addDays(d, 1); return d; }
+function deadlinesFor(c, from, to) {
+  const out = [];
+  for (let y = 2026, m = 9; y < 2027 || m <= 3; m === 12 ? (y++, m = 1) : m++) {
+    const last = Number(c.cuit.slice(-1));
+    const push = (ob, day, py, pm) => {
+      const due = nextBusiness(D(y, m, day));
+      if (due < from || due > to) return;
+      const k = `${c.id}:${ob}:${py}-${pad(pm)}`;
+      out.push({k, client:c, ob, due, py, pm, est: y >= 2027, done: S.done.has(k)});
+    };
+    const prev = m === 1 ? [y - 1, 12] : [y, m - 1];
+    if (c.regime === 'MONOTRIBUTO') { push('CUOTA', 20, y, m); if (m === 2 || m === 8) push('RECAT', 5, y, m); }
+    if (c.regime === 'RESPONSABLE_INSCRIPTO') push('IVA', [18,18,19,19,20,20,21,21,22,22][last], ...prev);
+    if (c.emp) push('F931', [9,9,9,9,10,10,10,11,11,11][last], ...prev);
+  }
+  return out.sort((a, b) => a.due - b.due);
+}
+function allDeadlines() {
+  return activeClients().flatMap(c => deadlinesFor(c, addDays(TODAY, -30), addDays(TODAY, 45))).sort((a, b) => a.due - b.due || a.client.name.localeCompare(b.client.name));
+}
+// marcar como hechos los vencimientos pasados (salvo los dos de ejemplo)
+for (const d of activeClients().flatMap(c => deadlinesFor(c, addDays(TODAY, -60), TODAY))) if (d.due < TODAY && !S.overdueSeed.includes(d.k)) S.done.add(d.k);
+const seedDone = new Set(S.done);
+
+/* ---------- piezas de interfaz ---------- */
+const badge = (s) => `<span class="badge s-${s}">${ST[s]}</span>`;
+const reqBadge = st => `<span class="badge ${REQ_STATE[st][1]}">${REQ_STATE[st][0]}</span>`;
+const delay = i => `style="animation-delay:${i * 60}ms"`;
+const initials = n => n.replace(/\(.*\)/, '').split(' ').filter(w => /^[A-ZÁÉÍÓÚÑ]/.test(w)).slice(0, 2).map(w => w[0]).join('');
+
+function docPreview(d) {
+  const f = d.files[d.files.length - 1];
+  const photo = /\.jpe?g$/i.test(f.name), sheet = /\.(xlsx|zip)$/i.test(f.name);
+  const c = client(d.clientId);
+  const lines = Array.from({length: 7}, (_, i) => `<rect x="34" y="${150 + i * 26}" width="${150 + (i * 37) % 70}" height="7" rx="3" fill="#cfd8d9"/><rect x="${300 - (i * 13) % 30}" y="${150 + i * 26}" width="${50 + (i * 13) % 30}" height="7" rx="3" fill="#cfd8d9"/>`).join('');
+  if (sheet) return `<svg viewBox="0 0 400 300" role="img" aria-label="Vista previa de planilla"><rect width="400" height="300" rx="6" fill="#fff"/><rect width="400" height="34" rx="6" fill="#1e7145"/><text x="16" y="22" fill="#fff" font-size="13" font-family="sans-serif">${esc(f.name)}</text>${Array.from({length: 9}, (_, i) => `<line x1="0" x2="400" y1="${60 + i * 26}" y2="${60 + i * 26}" stroke="#e3e8e8"/>`).join('')}${[90,200,300].map(x => `<line x1="${x}" x2="${x}" y1="34" y2="300" stroke="#e3e8e8"/>`).join('')}${Array.from({length: 8}, (_, i) => `<rect x="12" y="${44 + i * 26}" width="${40 + (i * 17) % 30}" height="6" rx="3" fill="#b7c3c4"/><rect x="104" y="${44 + i * 26}" width="${60 + (i * 23) % 30}" height="6" rx="3" fill="#cfd8d9"/><rect x="${250 - (i * 7) % 20}" y="${44 + i * 26}" width="${30 + (i * 7) % 20}" height="6" rx="3" fill="#cfd8d9"/><rect x="${360 - (i * 11) % 20}" y="${44 + i * 26}" width="${24 + (i * 11) % 20}" height="6" rx="3" fill="#cfd8d9"/>`).join('')}</svg>`;
+  const page = `<rect x="10" y="10" width="380" height="${photo ? 360 : 500}" rx="4" fill="#fff"/>
+    <rect x="34" y="36" width="110" height="40" rx="4" fill="#0d4950" opacity=".9"/><text x="44" y="61" fill="#fff" font-size="14" font-family="sans-serif" font-weight="700">${esc(d.cat === 'extractos' ? 'BANCO' : d.cat === 'impuestos' ? 'ARCA' : 'FACTURA')}</text>
+    <rect x="250" y="40" width="110" height="8" rx="3" fill="#9aa6a8"/><rect x="270" y="56" width="90" height="7" rx="3" fill="#cfd8d9"/>
+    <text x="34" y="110" fill="#283437" font-size="12" font-family="sans-serif">${esc(c.name.slice(0, 34))}</text>
+    <text x="34" y="128" fill="#667376" font-size="11" font-family="sans-serif">CUIT ${esc(c.cuit)} · ${esc(d.period)}</text>
+    ${lines}<line x1="34" x2="366" y1="${photo ? 330 : 350}" y2="${photo ? 330 : 350}" stroke="#9aa6a8"/>
+    <rect x="270" y="${photo ? 340 : 362}" width="96" height="10" rx="3" fill="#0d4950"/>`;
+  return photo
+    ? `<svg viewBox="0 0 400 380" role="img" aria-label="Foto de un comprobante"><rect width="400" height="380" fill="#6b5b4b"/><g transform="rotate(-3 200 190)">${page}</g></svg>`
+    : `<svg viewBox="0 0 400 520" role="img" aria-label="Vista previa del PDF">${page}<text x="34" y="470" fill="#9aa6a8" font-size="10" font-family="sans-serif">Página 1 de ${1 + (d.id.length % 3)} · documento ficticio</text></svg>`;
+}
+
+/* ---------- armazón ---------- */
+function demoBar(mode) {
+  return `<div class="demo" role="region" aria-label="Barra de la muestra">
+    <span><b>Muestra navegable</b><span class="hide-sm"> · todo es ficticio, nada se envía ni se guarda</span></span>
+    <span class="sp"></span>
+    <a class="btn-d ${mode === 'estudio' ? 'on' : ''}" href="#inicio">Ver como estudio</a>
+    <a class="btn-d ${mode === 'portal' ? 'on' : ''}" href="#portal">Ver como cliente</a>
+    <a class="btn-d hide-sm" href="#entrar">Pantalla de ingreso</a>
+    <button data-act="reset" title="Vuelve los datos al estado inicial">Reiniciar</button>
+  </div>`;
+}
+
+function navGroups() {
+  const toReview = S.docs.filter(d => d.status === 'r' || d.status === 'v').length;
+  const waiting = S.requests.filter(r => reqInfo(r).state === 'waiting').length;
+  const overdue = allDeadlines().filter(d => d.due < TODAY && !d.done).length;
+  return [
+    ['Trabajo diario', [['inicio','Inicio','home'],['pedidos','Pedidos','requests',waiting],['documentos','Documentos','documents',toReview],['vencimientos','Vencimientos','calendar',overdue],['metricas','Métricas','metrics']]],
+    ['Cartera', [['clientes','Clientes','clients']]],
+    ['Configuración', [['plantillas','Plantillas','templates'],['equipo','Equipo','team']]],
+  ];
+}
+function navHtml(section) {
+  return `<nav class="nav" aria-label="Menú principal" style="display:flex;flex-direction:column;gap:18px">${navGroups().map(([g, items]) => `<div class="navg"><div class="gl">${g}</div>${items.map(([h, l, i, n]) => `<a href="#${h}" ${section === h ? 'aria-current="page"' : ''}>${ic(i)}${l}${n ? `<span class="cnt">${n}</span>` : ''}</a>`).join('')}</div>`).join('')}</nav>`;
+}
+const brandHtml = `<div class="brand"><div class="logo">EF</div><div><div class="n">Estudio Ferreyra &amp; Asociados</div><div class="s">Pilar, Buenos Aires</div></div></div>`;
+const userHtml = `<div class="userbox"><div><div class="who">Marina Ferreyra</div><div style="color:var(--b200)">Titular</div></div><a href="#seguridad">${ic('shield')}Seguridad de la cuenta</a><a href="#entrar">${ic('logout')}Salir</a></div>`;
+
+function studioShell(section, body) {
+  return `${demoBar('estudio')}
+  <div class="topbar"><button class="menu-btn" data-act="drawer" aria-expanded="${ui.drawer}">${ic('menu')}Menú</button><span class="n">Estudio Ferreyra &amp; Asociados</span></div>
+  <div class="shell"><aside class="side">${brandHtml}${navHtml(section)}${userHtml}</aside><main class="main" id="main">${body}</main></div>
+  ${ui.drawer ? `<div class="drawer" role="dialog" aria-modal="true" aria-label="Menú"><div class="bg" data-act="drawer-close"></div><div class="pnl"><div class="row" style="flex-wrap:nowrap"><div style="flex:1">${brandHtml}</div><button class="icon-btn" data-act="drawer-close" aria-label="Cerrar menú">${ic('close')}</button></div>${navHtml(section)}${userHtml}</div></div>` : ''}`;
+}
+
+/* ---------- pantallas del estudio ---------- */
+function vInicio() {
+  const act = activeClients();
+  const reqs = S.requests.map(reqInfo);
+  const total = reqs.length, done = reqs.filter(r => r.state === 'done').length, rev = reqs.filter(r => r.state === 'review').length, wait = reqs.filter(r => r.state === 'waiting').length;
+  const toReview = S.docs.filter(d => d.status === 'r' || d.status === 'v').length;
+  const observed = S.docs.filter(d => d.status === 'o').length;
+  const week = S.docs.filter(d => d.files.some(f => f.at > addDays(TODAY, -7))).length;
+  const weekly = [14, 21, 11, 25, 17, 30, 22, week];
+  const max = Math.max(...weekly);
+  const pct = n => total ? n / total * 100 : 0;
+  const h = new Date().getHours();
+  const kpis = [
+    ['Clientes activos', act.length, '3 nuevos en los últimos 30 días', 'clientes'],
+    ['Pedidos completos de noviembre', `${Math.round(pct(done))} %`, `${done} de ${total} clientes`, 'pedidos'],
+    ['Documentos por revisar', toReview, `${week} llegaron en los últimos 7 días`, 'documentos'],
+    ['Esperando al cliente', wait, observed ? `${observed} documentos observados` : 'Ningún documento observado', 'pedidos', true],
+  ];
+  const waitingList = S.requests.filter(r => reqInfo(r).state === 'waiting').map(r => [r, reqInfo(r)]);
+  const recent = [...S.docs].filter(d => d.itemId).sort((a, b) => b.files.at(-1).at - a.files.at(-1).at).slice(0, 6);
+  const upcoming = allDeadlines().filter(d => !d.done && d.due >= TODAY).slice(0, 5);
+  return `<div class="head rise"><div><div class="muted small">${cap(dlong(TODAY))}</div><h1>${h < 13 ? 'Buen día' : h < 20 ? 'Buenas tardes' : 'Buenas noches'}, Marina</h1></div>
+    <div class="row"><a class="btn sec" href="#cliente-nuevo">Nuevo cliente</a><a class="btn" href="#pedidos">Pedir documentos</a></div></div>
+  <div class="kpis">${kpis.map(([l, v, s, href, warn], i) => `<a class="card kpi rise" ${delay(i + 1)} href="#${href}"><div class="l">${l}</div><div class="v ${warn && v ? 'warn' : ''}">${v}</div><div class="s">${s}</div></a>`).join('')}</div>
+  <div class="grid2" style="margin-top:16px">
+    <section class="card pad rise" ${delay(5)}><h2>Pedido de noviembre: ${done} de ${total} completos</h2>
+      <div class="bar" style="margin-top:14px" role="img" aria-label="${done} completos, ${rev} en revisión, ${wait} esperando al cliente"><div style="width:${pct(done)}%;background:var(--b600)"></div><div style="width:${pct(rev)}%;background:var(--b300)"></div><div style="width:${pct(wait)}%;background:var(--w500)"></div></div>
+      <ul class="legend"><li><span style="background:var(--b600)"></span>Completos ${done}</li><li><span style="background:var(--b300)"></span>En revisión ${rev}</li><li><span style="background:var(--w500)"></span>Falta del cliente ${wait}</li></ul>
+      <ul class="list" style="margin-top:12px;border-top:1px solid var(--z100)">${waitingList.map(([r, inf]) => `<li><a class="li" href="#pedido-${r.clientId}"><span style="font-weight:500">${esc(client(r.clientId).name)}</span><span style="color:var(--w700);white-space:nowrap">${inf.missing === 1 ? 'Falta 1' : `Faltan ${inf.missing}`}</span></a></li>`).join('')}</ul>
+    </section>
+    <section class="card pad rise" ${delay(6)} style="display:flex;flex-direction:column"><h2>Documentos recibidos por semana</h2><p class="muted small">${week} en los últimos 7 días</p>
+      <div class="cols" role="img" aria-label="Últimas 8 semanas: ${weekly.join(', ')}">${weekly.map((v, i) => `<div class="c ${i === 7 ? 'now' : ''}"><b class="num">${v}</b><i style="height:${Math.max(3, v / max * 80)}%;animation-delay:${250 + i * 40}ms"></i></div>`).join('')}</div>
+      <div class="colx" aria-hidden="true">${weekly.map((_, i) => `<span>${dshort(addDays(TODAY, -7 * (7 - i) - 6))}</span>`).join('')}</div>
+    </section>
+    <section class="card pad rise" ${delay(7)}><div class="row" style="justify-content:space-between"><h2>Últimos documentos recibidos</h2><a class="lnk small" href="#documentos">Ver todos</a></div>
+      <ul class="list" style="margin-top:8px">${recent.map(d => `<li><a class="li" href="#documento-${d.id}"><span><span style="display:block;font-weight:500">${esc(client(d.clientId).name)}</span><span class="small muted">${esc(d.title)} · ${ago(d.files.at(-1).at)}</span></span>${badge(d.status)}</a></li>`).join('')}</ul>
+    </section>
+    <section class="card pad rise" ${delay(8)}><div class="row" style="justify-content:space-between"><h2>Próximos vencimientos</h2><a class="lnk small" href="#vencimientos">Ver todos</a></div>
+      <ul class="list" style="margin-top:8px">${upcoming.map(d => `<li><a class="li" href="#cliente-${d.client.id}"><span><span style="display:block;font-weight:500">${esc(d.client.name)}</span><span class="small muted">${OBL[d.ob].label}</span></span><span class="small num" style="white-space:nowrap">${dshort(d.due)}</span></a></li>`).join('')}</ul>
+    </section>
+  </div>`;
+}
+
+function vPedidos() {
+  const rows = S.requests.map(r => [r, reqInfo(r), client(r.clientId)]);
+  const f = ui.reqFilter;
+  const shown = rows.filter(([, i]) => f === 'todos' || i.state === f);
+  const count = s => rows.filter(([, i]) => i.state === s).length;
+  return `<div class="head rise"><div><h1>Pedidos</h1><p class="muted">Lo que se le pide a cada cliente por mes, según sus plantillas. Se crearon el 1/11 y vencen el 10/12.</p></div>
+    <div class="row"><button class="btn sec" data-act="remind-all">${ic('mail')}Recordar a los que faltan</button><button class="btn" data-act="new-month">Crear pedidos de diciembre</button></div></div>
+  <div class="row rise" style="justify-content:space-between;margin-bottom:14px"><div class="chips" role="group" aria-label="Filtrar">
+    ${[['todos', `Todos ${rows.length}`], ['waiting', `Falta del cliente ${count('waiting')}`], ['review', `En revisión ${count('review')}`], ['done', `Completos ${count('done')}`]].map(([k, l]) => `<button class="chip" data-act="reqf" data-v="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}
+  </div><label class="small muted">Período <select data-act="period" style="width:auto;min-height:36px;margin-left:6px"><option>Noviembre 2026</option></select></label></div>
+  <div class="tw rise"><table class="stack"><thead><tr><th>Cliente</th><th>Plantillas</th><th>Avance</th><th>Estado</th><th class="r">Vence</th></tr></thead><tbody>
+  ${shown.map(([r, i, c]) => `<tr class="clk" data-go="pedido-${c.id}"><td><a class="t" href="#pedido-${c.id}">${esc(c.name)}</a></td><td class="small muted">${c.tpl.map(t => S.templates.find(x => x.id === t).name.split(':')[0]).join(' + ')}</td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:10px"><div class="prog" style="width:90px"><div style="width:${i.done / i.total * 100}%"></div></div><span class="small num">${i.done}/${i.total}</span></div></td><td>${reqBadge(i.state)}</td><td class="r num small">${dshort(r.due)}</td></tr>`).join('') || `<tr><td colspan="5" class="empty">No hay pedidos con ese filtro.</td></tr>`}
+  </tbody></table></div>`;
+}
+
+function vPedido(cid) {
+  const r = reqOf(cid), c = client(cid);
+  if (!r) return notFound();
+  const inf = reqInfo(r);
+  return `<a class="back" href="#pedidos">${ic('back')}Pedidos</a>
+  <div class="head rise"><div><h1>${esc(c.name)}: noviembre 2026</h1><p class="muted">Pedido creado el ${dm(r.created)} · vence el ${dm(r.due)} · ${inf.done} de ${inf.total} listos</p></div>
+    <div class="row">${reqBadge(inf.state)}${inf.state === 'waiting' ? `<button class="btn sec sm" data-act="remind" data-id="${c.id}">${ic('mail')}Enviar recordatorio</button>` : ''}<a class="btn sec sm" href="#cliente-${c.id}">Ver ficha</a></div></div>
+  <div class="prog rise" style="height:8px;margin-bottom:18px"><div style="width:${inf.done / inf.total * 100}%"></div></div>
+  <div class="tw rise"><table class="stack"><thead><tr><th>Qué se pide</th><th>Estado</th><th>Archivo</th><th class="r"></th></tr></thead><tbody>
+  ${r.items.map(it => { const s = itemStatus(it), d = it.docId && doc(it.docId);
+    return `<tr><td><span style="font-weight:500">${esc(it.label)}</span>${it.req ? '' : '<span class="muted"> (si corresponde)</span>'}<div class="small muted">${esc(CATS[it.cat])}</div>${it.clientNote ? `<div class="small" style="margin-top:4px">Aclaración del cliente: “${esc(it.clientNote)}”</div>` : ''}</td>
+    <td>${badge(s)}</td><td class="small">${d ? `<a class="lnk" href="#documento-${d.id}">${esc(d.files.at(-1).name)}</a>` : '<span class="muted">Sin archivo</span>'}</td>
+    <td class="r">${s === 'p' ? `<button class="btn sec sm" data-act="na" data-id="${it.id}">No corresponde</button>` : s === 'n' ? `<button class="lnk small" data-act="na" data-id="${it.id}">Volver a pedir</button>` : d ? `<a class="btn sec sm" href="#documento-${d.id}">${s === 'r' || s === 'v' ? 'Revisar' : 'Ver'}</a>` : ''}</td></tr>`; }).join('')}
+  </tbody></table></div>
+  <p class="small muted" style="margin-top:12px">El cliente recibe un mail cuando se crea el pedido y recordatorios automáticos a las 9 de la mañana mientras falte algo.</p>`;
+}
+
+function vDocumentos() {
+  const f = ui.docFilter, q = ui.docQ.trim().toLowerCase();
+  const all = [...S.docs].sort((a, b) => b.files.at(-1).at - a.files.at(-1).at);
+  const by = s => all.filter(d => d.status === s).length;
+  const shown = all.filter(d => (f === 'todos' || d.status === f) && (!q || `${client(d.clientId).name} ${d.title} ${d.files.at(-1).name}`.toLowerCase().includes(q)));
+  return `<div class="head rise"><div><h1>Documentos</h1><p class="muted">Todo lo que subieron los clientes por el portal o cargó el estudio.</p></div></div>
+  <div class="row rise" style="justify-content:space-between;margin-bottom:14px"><div class="chips" role="group" aria-label="Filtrar por estado">
+    ${[['todos', `Todos ${all.length}`], ['r', `Recibidos ${by('r')}`], ['v', `En revisión ${by('v')}`], ['o', `Observados ${by('o')}`], ['a', `Aprobados ${by('a')}`]].map(([k, l]) => `<button class="chip" data-act="docf" data-v="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
+    <input type="search" id="docq" data-act="docq" placeholder="Buscar cliente o documento" value="${esc(ui.docQ)}" style="max-width:280px" aria-label="Buscar"></div>
+  <div class="tw rise"><table class="stack"><thead><tr><th>Cliente</th><th>Documento</th><th>Período</th><th>Llegó por</th><th>Estado</th><th class="r">Fecha</th></tr></thead><tbody>
+  ${shown.map(d => `<tr class="clk" data-go="documento-${d.id}"><td><a class="t" href="#documento-${d.id}">${esc(client(d.clientId).name)}</a></td><td>${esc(d.title)}<div class="tiny muted">${esc(d.files.at(-1).name)}${d.files.length > 1 ? ` · ${d.files.length} versiones` : ''}</div></td><td class="small">${esc(d.period)}</td><td class="small">${d.source === 'portal' ? 'Portal' : 'Estudio'}</td><td>${badge(d.status)}</td><td class="r small num">${dshort(d.files.at(-1).at)}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">No hay documentos con ese filtro.</td></tr>`}
+  </tbody></table></div>`;
+}
+
+function vDocumento(id) {
+  const d = doc(id); if (!d) return notFound();
+  const c = client(d.clientId);
+  const obs = d.status === 'o' ? d.notes.filter(n => n.kind === 'obs').at(-1) : null;
+  const comments = d.notes.filter(n => n.kind === 'com');
+  let review;
+  if (d.status === 'r') review = `<p class="small muted">Todavía nadie lo empezó a revisar.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="start-review" data-id="${d.id}">Empezar a revisar</button></div>`;
+  else if (d.status === 'v') review = ui.observe
+    ? `<form data-form="observe" data-id="${d.id}" class="stackv" style="gap:10px"><div class="field"><label for="obs">Qué hay que corregir</label><textarea id="obs" name="body" required placeholder="Ej.: falta la página 2 del resumen">${''}</textarea><span class="h">El cliente lo ve en el portal y le llega un mail.</span></div><div class="row"><button class="btn warnb">Observar</button><button type="button" class="lnk" data-act="observe-cancel">Cancelar</button></div></form>`
+    : `<form data-form="approve" data-id="${d.id}" class="stackv" style="gap:10px"><div class="field"><label for="apc">Comentario (opcional)</label><textarea id="apc" name="body" style="min-height:60px"></textarea></div><div class="row"><button class="btn">${ic('check')}Aprobar</button><button type="button" class="btn warnb" data-act="observe-open">Observar</button></div></form>`;
+  else if (d.status === 'o') review = `<p class="small muted">Esperando que el cliente suba una versión corregida.</p>`;
+  else review = `<p class="small muted">Aprobado. Si hace falta, se puede volver a revisar.</p><div class="row" style="margin-top:10px"><button class="btn sec sm" data-act="reopen" data-id="${d.id}">Volver a revisar</button></div>`;
+  return `<a class="back" href="#documentos">${ic('back')}Documentos</a>
+  <div class="head rise"><div><h1>${esc(d.title)}</h1><p class="muted"><a class="lnk" href="#cliente-${c.id}">${esc(c.name)}</a> · ${esc(d.period)} · ${esc(CATS[d.cat])}</p></div>${badge(d.status)}</div>
+  ${obs ? `<p class="note obs rise" style="margin-bottom:16px"><strong>Observación:</strong> ${esc(obs.body)}</p>` : ''}
+  <div class="grid3 revdoc">
+    <div class="stackv">
+      <section class="card pad rise"><h2 style="margin-bottom:12px">Vista previa</h2><div class="preview">${docPreview(d)}</div></section>
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Archivos</h2><ul class="list">${[...d.files].reverse().map((f, i) => `<li><div class="li"><span><span style="display:block;font-weight:500">${esc(f.name)}${i === 0 ? ' <span class="badge s-r">Última versión</span>' : ''}</span><span class="small muted">${esc(f.size)} · subido por ${esc(f.by)} el ${dmy(f.at)}</span></span><button class="btn sec sm" data-act="download">Descargar</button></div></li>`).join('')}</ul>
+        <label class="btn sec sm" style="margin-top:10px">${ic('upload')}Subir nueva versión<input type="file" data-act="studio-upload" data-id="${d.id}" hidden></label></section>
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Comentarios internos</h2>${comments.length ? `<ul class="list">${comments.map(n => `<li><div class="li" style="display:block"><div class="small"><strong>${esc(n.by)}</strong> <span class="muted">· ${dmy(n.at)}</span></div><p>${esc(n.body)}</p></div></li>`).join('')}</ul>` : '<p class="small muted">Sin comentarios.</p>'}
+        <form data-form="comment" data-id="${d.id}" class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" name="body" placeholder="Comentario interno (el cliente no lo ve)" aria-label="Comentario interno" required><button class="btn sec">Comentar</button></form></section>
+    </div>
+    <div class="stackv">
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Revisión</h2>${review}</section>
+      <section class="card pad rise"><h2 style="margin-bottom:12px">Historial</h2><ul class="tl">${[...d.history].reverse().map(h => `<li><strong>${esc(h.text)}</strong><div class="small muted">${esc(h.by)} · ${dmy(h.at)}</div></li>`).join('')}</ul></section>
+    </div>
+  </div>`;
+}
+
+function vVencimientos() {
+  const all = allDeadlines(), f = ui.dlFilter;
+  const filt = all.filter(d => f === 'todos' || d.ob === f);
+  const overdue = filt.filter(d => d.due < TODAY && !d.done);
+  const upcoming = filt.filter(d => d.due >= TODAY);
+  const week = all.filter(d => d.due >= TODAY && d.due <= addDays(TODAY, 7) && !d.done).length;
+  const byDate = {};
+  upcoming.forEach(d => (byDate[key(d.due)] ||= []).push(d));
+  const row = d => `<tr><td><a class="t" href="#cliente-${d.client.id}">${esc(d.client.name)}</a><div class="tiny muted">CUIT ${esc(d.client.cuit)}</div></td><td>${OBL[d.ob].label}<div class="tiny muted">Período ${period(d.py, d.pm).toLowerCase()}${d.est ? ' · fecha estimada' : ''}</div></td>
+    <td class="r">${d.done ? `<span class="badge s-a">Hecho</span> <button class="lnk small" data-act="dl" data-k="${d.k}">Desmarcar</button>` : `<button class="btn sec sm" data-act="dl" data-k="${d.k}">${ic('check')}Marcar hecho</button>`}</td></tr>`;
+  return `<div class="head rise"><div><h1>Vencimientos</h1><p class="muted">Calculados con el calendario de ARCA según la terminación del CUIT y la condición fiscal de cada cliente.</p></div></div>
+  <div class="kpis rise" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:18px">
+    <div class="card kpi"><div class="l">Esta semana sin marcar</div><div class="v">${week}</div></div>
+    <div class="card kpi"><div class="l">Vencidos sin marcar</div><div class="v ${overdue.length ? 'warn' : ''}">${all.filter(d => d.due < TODAY && !d.done).length}</div></div>
+    <div class="card kpi"><div class="l">Próximos 45 días</div><div class="v">${all.filter(d => d.due >= TODAY).length}</div></div></div>
+  <div class="chips rise" role="group" aria-label="Filtrar por obligación" style="margin-bottom:16px">${[['todos', 'Todos'], ['CUOTA', 'Monotributo'], ['IVA', 'IVA'], ['F931', 'F.931']].map(([k, l]) => `<button class="chip" data-act="dlf" data-v="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
+  ${overdue.length ? `<section class="rise" style="margin-bottom:22px"><h2>Vencidos sin marcar</h2><p class="small muted" style="margin-bottom:10px">Últimos 30 días. Marcalos si ya se presentaron o pagaron.</p><div class="tw" style="border-color:var(--red200)"><table class="stack"><thead><tr><th>Cliente</th><th>Obligación</th><th>Venció</th><th class="r"></th></tr></thead><tbody>${overdue.map(d => row(d).replace('<td class="r">', `<td class="small" style="color:var(--red800)">Venció el ${dm(d.due)}</td><td class="r">`)).join('').replace(/<thead>/, '')}</tbody></table></div></section>` : ''}
+  <h2 class="rise" style="margin-bottom:10px">Próximos</h2>
+  ${Object.values(byDate).map(list => `<section class="rise" style="margin-bottom:16px"><h3 style="font-size:14px;font-weight:600;margin-bottom:6px">${cap(dlong(list[0].due))}${key(list[0].due) === key(TODAY) ? ' · hoy' : ''}</h3><div class="tw"><table class="stack nolab"><tbody>${list.map(row).join('')}</tbody></table></div></section>`).join('') || '<div class="card empty">No hay vencimientos en los próximos 45 días.</div>'}
+  <p class="small muted">Los clientes ven sus propios vencimientos en el portal, explicados en palabras simples, y reciben un aviso antes de la cuota del monotributo.</p>`;
+}
+
+function vMetricas() {
+  const now = S.requests.map(reqInfo);
+  const portalDocs = S.docs.filter(d => d.itemId);
+  const viaPortal = portalDocs.filter(d => d.source === 'portal').length;
+  const rows = [
+    ['Junio 2026', 12, 12, 7, 9.8, 41], ['Julio 2026', 12, 12, 8, 8.9, 52], ['Agosto 2026', 13, 13, 9, 8.1, 63],
+    ['Septiembre 2026', 13, 13, 10, 7.2, 70], ['Octubre 2026', 14, 14, 11, 6.4, 76],
+    ['Noviembre 2026', now.length, now.filter(r => r.state === 'done').length, now.filter(r => r.state === 'done').length, null, Math.round(viaPortal / portalDocs.length * 100)],
+  ];
+  const kp = [
+    ['Entregado por el portal', `${Math.round(viaPortal / portalDocs.length * 100)} %`, `${viaPortal} de ${portalDocs.length} documentos de noviembre`],
+    ['Clientes que usan el portal', `${activeClients().filter(c => c.portal.length).length} de ${activeClients().length}`, 'Con al menos un acceso activo'],
+    ['Días hasta completar un pedido', '6,4', 'Promedio de octubre (en junio eran 9,8)'],
+    ['Pedidos completos a término', '79 %', '11 de 14 en octubre'],
+  ];
+  const max = 100;
+  return `<div class="head rise"><div><h1>Métricas del piloto</h1><p class="muted">Para ver si la plataforma le ahorra trabajo al estudio: cuánto llega por el portal y qué tan rápido se completan los pedidos.</p></div></div>
+  <div class="kpis">${kp.map(([l, v, s], i) => `<div class="card kpi rise" ${delay(i)}><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>
+  <section class="card pad rise" style="margin-top:16px"><h2>Documentos entregados por el portal, por mes</h2><p class="small muted">Porcentaje del total de documentos recibidos.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">${rows.map(r => `<div class="row" style="flex-wrap:nowrap;gap:12px"><span class="small" style="width:120px;flex:none">${r[0]}</span><div class="bar" style="flex:1;height:18px;border-radius:5px"><div style="width:${r[5] / max * 100}%;background:${r[0].startsWith('Nov') ? 'var(--b600)' : 'var(--b300)'}"></div></div><span class="small num" style="width:44px;text-align:right">${r[5]} %</span></div>`).join('')}</div></section>
+  <div class="tw rise" style="margin-top:16px"><table class="stack"><thead><tr><th>Período</th><th class="r">Pedidos</th><th class="r">Completos</th><th class="r">A término</th><th class="r">Días promedio</th><th class="r">Por el portal</th></tr></thead><tbody>
+  ${rows.slice().reverse().map(r => `<tr><td>${r[0]}${r[0].startsWith('Nov') ? ' <span class="badge">En curso</span>' : ''}</td><td class="r num">${r[1]}</td><td class="r num">${r[2]}</td><td class="r num">${r[0].startsWith('Nov') ? '—' : r[3]}</td><td class="r num">${r[4] == null ? '—' : String(r[4]).replace('.', ',')}</td><td class="r num">${r[5]} %</td></tr>`).join('')}</tbody></table></div>
+  <p class="small muted" style="margin-top:10px">Junio a octubre son datos de ejemplo; noviembre se calcula con lo que hagas en esta muestra.</p>`;
+}
+
+function vClientes() {
+  const q = ui.clientQ.trim().toLowerCase(), g = ui.clientReg;
+  const shown = S.clients.filter(c => (!q || `${c.name} ${c.cuit} ${c.activity}`.toLowerCase().includes(q)) && (g === 'todos' || (g === 'inactivos' ? c.status === 'INACTIVE' : c.regime === g && c.status === 'ACTIVE')));
+  return `<div class="head rise"><div><h1>Clientes</h1><p class="muted">${activeClients().length} activos · ${S.clients.length - activeClients().length} inactivo</p></div><a class="btn" href="#cliente-nuevo">Nuevo cliente</a></div>
+  <div class="row rise" style="justify-content:space-between;margin-bottom:14px"><div class="chips" role="group" aria-label="Filtrar">${[['todos', 'Todos'], ['MONOTRIBUTO', 'Monotributo'], ['RESPONSABLE_INSCRIPTO', 'Responsable inscripto'], ['inactivos', 'Inactivos']].map(([k, l]) => `<button class="chip" data-act="clf" data-v="${k}" aria-pressed="${g === k}">${l}</button>`).join('')}</div>
+  <input type="search" id="clq" data-act="clq" placeholder="Buscar por nombre, CUIT o actividad" value="${esc(ui.clientQ)}" style="max-width:300px" aria-label="Buscar clientes"></div>
+  <div class="tw rise"><table class="stack"><thead><tr><th>Cliente</th><th>CUIT</th><th>Condición</th><th>Responsable</th><th>Noviembre</th><th>Portal</th></tr></thead><tbody>
+  ${shown.map(c => { const r = reqOf(c.id), i = r && reqInfo(r);
+    return `<tr class="clk" data-go="cliente-${c.id}"><td><a class="t" href="#cliente-${c.id}">${esc(c.name)}</a>${c.status === 'INACTIVE' ? ' <span class="badge">Inactivo</span>' : ''}<div class="tiny muted">${esc(c.activity)}</div></td><td class="num small">${esc(c.cuit)}</td><td class="small">${REGIMES[c.regime] || 'Sin definir'}${c.cat ? ` ${esc(c.cat)}` : ''}${c.emp ? ' · empleador' : ''}</td><td class="small">${esc(member(c.resp)?.name || '—')}</td><td>${i ? reqBadge(i.state) : '<span class="small muted">Sin pedido</span>'}</td><td class="small">${c.portal.length ? 'Activo' : '<span class="muted">Sin acceso</span>'}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">No hay clientes que coincidan.</td></tr>'}
+  </tbody></table></div>`;
+}
+
+function clientForm(c, mode) {
+  const sel = (v, x) => v === x ? 'selected' : '';
+  return `<form data-form="${mode}" data-id="${c ? c.id : ''}" class="form">
+    <div class="field full"><label for="f-name">Nombre o razón social</label><input type="text" id="f-name" name="name" required value="${esc(c?.name)}"></div>
+    <div class="field"><label for="f-cuit">CUIT</label><input type="text" id="f-cuit" name="cuit" required inputmode="numeric" value="${esc(c?.cuit)}" placeholder="20-12345678-9"><span class="h">Con o sin guiones.</span></div>
+    <div class="field"><label for="f-person">Tipo de persona</label><select id="f-person" name="person"><option value="">Sin definir</option><option value="HUMANA" ${sel(c?.person, 'HUMANA')}>Persona humana</option><option value="JURIDICA" ${sel(c?.person, 'JURIDICA')}>Persona jurídica</option></select></div>
+    <div class="field"><label for="f-reg">Condición frente al IVA</label><select id="f-reg" name="regime"><option value="">Sin definir</option>${Object.entries(REGIMES).map(([k, l]) => `<option value="${k}" ${sel(c?.regime, k)}>${l}</option>`).join('')}</select></div>
+    <div class="field"><label for="f-cat">Categoría de monotributo</label><select id="f-cat" name="cat"><option value="">—</option>${'ABCDEFGHIJK'.split('').map(l => `<option ${sel(c?.cat, l)}>${l}</option>`).join('')}</select></div>
+    <div class="field"><label for="f-iibb">Jurisdicción de Ingresos Brutos</label><input type="text" id="f-iibb" name="iibb" value="${esc(c?.iibb)}"><span class="h">Por ejemplo PBA o CABA.</span></div>
+    <div class="field"><label for="f-act">Actividad</label><input type="text" id="f-act" name="activity" value="${esc(c?.activity)}"></div>
+    <div class="field"><label for="f-mail">Email de contacto</label><input type="email" id="f-mail" name="email" value="${esc(c?.email)}"></div>
+    <div class="field"><label for="f-tel">Teléfono</label><input type="text" id="f-tel" name="phone" value="${esc(c?.phone)}"></div>
+    <label class="chk full"><input type="checkbox" name="emp" ${c?.emp ? 'checked' : ''}> Tiene empleados (se le piden novedades de sueldos y se calcula el F.931)</label>
+    <div class="field full"><label for="f-notes">Notas internas</label><textarea id="f-notes" name="notes" style="min-height:60px">${esc(c?.notes)}</textarea></div>
+    ${c ? `<div class="field"><label for="f-st">Estado</label><select id="f-st" name="status"><option value="ACTIVE" ${sel(c.status, 'ACTIVE')}>Activo</option><option value="INACTIVE" ${sel(c.status, 'INACTIVE')}>Inactivo</option></select></div>` : ''}
+    <div class="full row"><button class="btn">${c ? 'Guardar cambios' : 'Crear cliente'}</button>${c ? '' : '<a class="lnk" href="#clientes">Cancelar</a>'}</div></form>`;
+}
+
+function vClienteNuevo() {
+  return `<a class="back" href="#clientes">${ic('back')}Clientes</a><div class="head rise"><div><h1>Nuevo cliente</h1><p class="muted">Según la condición fiscal se le asignan las plantillas y se calculan sus vencimientos.</p></div></div>
+  <section class="card pad rise" style="max-width:820px">${clientForm(null, 'client-new')}</section>`;
+}
+
+function vCliente(id) {
+  const c = client(id); if (!c) return notFound();
+  const r = reqOf(id), inf = r && reqInfo(r);
+  const docs = S.docs.filter(d => d.clientId === id).sort((a, b) => b.files.at(-1).at - a.files.at(-1).at);
+  const dls = deadlinesFor(c, addDays(TODAY, -30), addDays(TODAY, 60)).filter(d => d.due >= TODAY || !d.done);
+  return `<a class="back" href="#clientes">${ic('back')}Clientes</a>
+  <div class="head rise"><div><h1>${esc(c.name)} ${c.status === 'INACTIVE' ? '<span class="badge">Inactivo</span>' : ''}</h1><p class="muted">CUIT ${esc(c.cuit)} · ${REGIMES[c.regime] || 'Sin condición'}${c.cat ? ` categoría ${esc(c.cat)}` : ''}${c.emp ? ' · empleador' : ''} · ${esc(c.activity)}</p></div>
+    <div class="row"><button class="btn sec" data-act="upload-for" data-id="${c.id}">${ic('upload')}Subir documento</button>${r ? `<a class="btn" href="#pedido-${c.id}">Ver pedido del mes</a>` : ''}</div></div>
+  <div class="grid3">
+    <div class="stackv">
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Pedidos mensuales</h2>${r ? `<ul class="list"><li><a class="li" href="#pedido-${c.id}"><span><span style="display:block;font-weight:500">Noviembre 2026</span><span class="small muted">${inf.done} de ${inf.total} listos · vence el ${dm(r.due)}</span></span>${reqBadge(inf.state)}</a></li><li><div class="li"><span><span style="display:block;font-weight:500">Octubre 2026</span><span class="small muted">Completo el 8 de noviembre</span></span><span class="badge s-a">Completo</span></div></li><li><div class="li"><span><span style="display:block;font-weight:500">Septiembre 2026</span><span class="small muted">Completo el 7 de octubre</span></span><span class="badge s-a">Completo</span></div></li></ul>` : '<p class="small muted">Todavía no se le pidió documentación.</p>'}</section>
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Documentos</h2>${docs.length ? `<ul class="list">${docs.map(d => `<li><a class="li" href="#documento-${d.id}"><span><span style="display:block;font-weight:500">${esc(d.title)}</span><span class="small muted">${esc(d.period)} · ${esc(d.files.at(-1).name)}</span></span>${badge(d.status)}</a></li>`).join('')}</ul>` : '<p class="small muted">Todavía no hay documentos de este cliente.</p>'}</section>
+      <section class="card pad rise"><h2 style="margin-bottom:14px">Ficha</h2>${clientForm(c, 'client-edit')}</section>
+    </div>
+    <div class="stackv">
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Próximos vencimientos</h2>${dls.length ? `<ul class="list">${dls.map(d => `<li><div class="li"><span><span style="display:block;font-weight:500">${OBL[d.ob].label}</span><span class="small muted">${d.due < TODAY ? `<span style="color:var(--red800)">Venció el ${dm(d.due)}</span>` : `Vence el ${dm(d.due)}`}${d.est ? ' (estimada)' : ''}</span></span>${d.done ? '<span class="badge s-a">Hecho</span>' : `<button class="btn sec sm" data-act="dl" data-k="${d.k}">Marcar</button>`}</div></li>`).join('')}</ul>` : '<p class="small muted">Sin vencimientos calculados. Completá la condición fiscal en la ficha.</p>'}</section>
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Acceso al portal</h2>${c.portal.length ? `<ul class="list">${c.portal.map(p => `<li><div class="li"><span><span style="display:block;font-weight:500">${esc(p.name)}</span><span class="small muted">${esc(p.email)}</span></span>${p.active ? '<span class="badge s-a">Activo</span>' : '<span class="badge">Invitación pendiente</span>'}</div></li>`).join('')}</ul>` : '<p class="small muted" style="margin-bottom:8px">Nadie del cliente tiene acceso todavía.</p>'}
+        <form data-form="portal-invite" data-id="${c.id}" class="stackv" style="gap:8px;margin-top:10px"><div class="field"><label for="pi">Invitar por mail</label><input type="email" id="pi" name="email" required placeholder="nombre@ejemplo.com"></div><button class="btn sec sm" style="align-self:flex-start">${ic('mail')}Enviar invitación</button></form></section>
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Cartera</h2><form data-form="assign" data-id="${c.id}" class="stackv" style="gap:8px"><div class="field"><label for="resp">Responsable</label><select id="resp" name="resp">${S.members.filter(m => m.role !== 'ADMIN').map(m => `<option value="${m.id}" ${m.id === c.resp ? 'selected' : ''}>${esc(m.name)} (${ROLES[m.role]})</option>`).join('')}</select></div><button class="btn sec sm" style="align-self:flex-start">Guardar</button></form></section>
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Qué se le pide cada mes</h2>${c.tpl.map(t => { const tp = S.templates.find(x => x.id === t); return `<div style="margin-bottom:10px"><div style="font-weight:500">${esc(tp.name)}</div><ul style="margin:4px 0 0;padding-left:18px" class="small">${tp.items.map(i => `<li>${esc(i.label)}${i.req ? '' : '<span class="muted"> (si corresponde)</span>'}</li>`).join('')}</ul></div>`; }).join('')}<a class="lnk small" href="#plantillas">Editar plantillas</a></section>
+    </div>
+  </div>`;
+}
+
+function vPlantillas() {
+  return `<div class="head rise"><div><h1>Plantillas</h1><p class="muted">Lo que se le pide a cada tipo de cliente todos los meses. Los cambios se aplican desde el próximo pedido.</p></div></div>
+  <div class="grid2">${S.templates.map((t, ti) => { const n = S.clients.filter(c => c.status === 'ACTIVE' && c.tpl.includes(t.id)).length;
+    return `<section class="card pad rise" ${delay(ti)}><div class="row" style="justify-content:space-between"><h2>${esc(t.name)}</h2><span class="small muted">${n} clientes</span></div>
+    <ul class="list" style="margin-top:8px">${t.items.map((i, ii) => `<li><div class="li"><span><span style="display:block">${esc(i.label)}${i.req ? '' : '<span class="muted"> (si corresponde)</span>'}</span><span class="tiny muted">${esc(CATS[i.cat])}</span></span><button class="lnk small" style="color:var(--red700)" data-act="tpl-del" data-id="${t.id}" data-i="${ii}" aria-label="Quitar ${esc(i.label)}">Quitar</button></div></li>`).join('')}</ul>
+    <details style="margin-top:10px"><summary class="lnk small" style="cursor:pointer">Agregar un documento</summary>
+    <form data-form="tpl-add" data-id="${t.id}" class="stackv" style="gap:8px;margin-top:10px"><div class="field"><label for="ta-${t.id}">Qué se pide</label><input type="text" id="ta-${t.id}" name="label" required placeholder="Ej.: Resumen de la tarjeta de crédito"></div>
+    <div class="field"><label for="tc-${t.id}">Categoría</label><select id="tc-${t.id}" name="cat">${Object.entries(CATS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
+    <label class="chk"><input type="checkbox" name="opt"> Sólo si corresponde (no bloquea el pedido)</label><button class="btn sm" style="align-self:flex-start">Agregar</button></form></details></section>`; }).join('')}</div>`;
+}
+
+function vEquipo() {
+  return `<div class="head rise"><div><h1>Equipo</h1><p class="muted">Quiénes trabajan en el estudio y qué puede hacer cada uno. Todos entran con verificación en dos pasos.</p></div></div>
+  <div class="grid3">
+    <section class="rise"><h2 style="margin-bottom:10px">Integrantes</h2><div class="tw"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th><th>Dos pasos</th><th>Clientes</th></tr></thead><tbody>
+    ${S.members.map(m => `<tr><td><span style="font-weight:500">${esc(m.name)}</span><div class="tiny muted">${esc(m.email)}</div></td><td><select data-act="role" data-id="${m.id}" aria-label="Rol de ${esc(m.name)}" style="min-height:36px;font-size:14px" ${m.role === 'OWNER' ? 'disabled' : ''}>${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${k === m.role ? 'selected' : ''}>${l}</option>`).join('')}</select></td><td>${m.mfa ? '<span class="badge s-a">Activada</span>' : '<span class="badge s-o">Pendiente</span>'}</td><td class="num">${S.clients.filter(c => c.resp === m.id && c.status === 'ACTIVE').length}</td></tr>`).join('')}</tbody></table></div>
+    <div class="card pad small" style="margin-top:14px"><strong>Qué puede hacer cada rol.</strong> Titular: todo, incluso el equipo. Administración: clientes, pedidos y equipo. Contador/a: clientes, pedidos, revisar y aprobar. Asistente: cargar y revisar documentos de sus clientes.</div></section>
+    <div class="stackv">
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Invitar</h2><form data-form="invite" class="stackv" style="gap:10px"><div class="field"><label for="iv-mail">Email</label><input type="email" id="iv-mail" name="email" required></div><div class="field"><label for="iv-role">Rol</label><select id="iv-role" name="role">${Object.entries(ROLES).filter(([k]) => k !== 'OWNER').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div><button class="btn" style="align-self:flex-start">Enviar invitación</button></form></section>
+      <section class="card pad rise"><h2 style="margin-bottom:10px">Invitaciones pendientes</h2>${S.invites.length ? `<ul class="list">${S.invites.map(i => `<li><div class="li"><span><span style="display:block;font-weight:500">${esc(i.email)}</span><span class="small muted">${ROLES[i.role]} · enviada ${ago(i.sent)}</span></span><button class="lnk small" style="color:var(--red700)" data-act="inv-del" data-id="${i.id}">Cancelar</button></div></li>`).join('')}</ul>` : '<p class="small muted">No hay invitaciones pendientes.</p>'}</section>
+    </div>
+  </div>`;
+}
+
+function vSeguridad() {
+  return `<div class="head rise"><div><h1>Seguridad de la cuenta</h1><p class="muted">Marina Ferreyra · marina@estudioferreyra.demo</p></div></div>
+  <div class="grid2">
+    <section class="card pad rise"><h2>Verificación en dos pasos</h2><p class="small muted" style="margin:6px 0 10px">Obligatoria para todo el equipo del estudio. Se usa una app como Google Authenticator.</p><span class="badge s-a">Activada desde el 12/9/2026</span>
+      <div class="row" style="margin-top:12px"><button class="btn sec sm" data-act="toast" data-msg="Te mostraríamos los códigos de recuperación de un solo uso.">Ver códigos de recuperación</button></div></section>
+    <section class="card pad rise"><h2>Contraseña</h2><form data-form="pwd" class="stackv" style="gap:10px;margin-top:10px"><div class="field"><label for="p1">Contraseña actual</label><input type="password" id="p1" required></div><div class="field"><label for="p2">Nueva contraseña</label><input type="password" id="p2" required minlength="10"><span class="h">Al menos 10 caracteres.</span></div><button class="btn sec sm" style="align-self:flex-start">Cambiar contraseña</button></form></section>
+    <section class="card pad rise"><h2>Sesiones abiertas</h2><ul class="list" style="margin-top:8px"><li><div class="li"><span><span style="display:block;font-weight:500">Este dispositivo</span><span class="small muted">Ahora</span></span><span class="badge s-a">Actual</span></div></li>${Array.from({length: S.otherSessions}, (_, i) => `<li><div class="li"><span><span style="display:block;font-weight:500">${['Celular Android', 'Notebook de la oficina'][i]}</span><span class="small muted">${['Hace 2 horas', 'Ayer'][i]}</span></span></div></li>`).join('')}</ul>
+      ${S.otherSessions ? '<button class="btn sec sm" data-act="logout-others" style="margin-top:10px">Cerrar las otras sesiones</button>' : ''}</section>
+  </div>`;
+}
+
+const notFound = () => `<div class="card empty">No encontramos esa página. <a class="lnk" href="#inicio">Volver al inicio</a></div>`;
+
+/* ---------- portal del cliente ---------- */
+const PC = 'c1';
+function portalShell(tab, body) {
+  const c = client(PC);
+  return `${demoBar('portal')}
+  <header class="ptop"><div class="in"><div class="logo">EF</div><div style="flex:1"><div style="font-weight:600;line-height:1.2">Estudio Ferreyra &amp; Asociados</div><div class="small muted">Portal de clientes</div></div><div class="small" style="text-align:right"><div style="font-weight:500">${esc(c.name)}</div><a class="lnk tiny" href="#entrar">Salir</a></div></div>
+  <nav class="ptabs" aria-label="Secciones del portal">${[['portal', 'Tu documentación'], ['portal-vencimientos', 'Vencimientos'], ['portal-historial', 'Historial'], ['portal-cuenta', 'Mi cuenta']].map(([h, l]) => `<a href="#${h}" ${tab === h ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav></header>
+  <main class="pmain" id="main">${body}</main>`;
+}
+
+function portalDeadlines(limit) {
+  const c = client(PC);
+  const list = deadlinesFor(c, TODAY, addDays(TODAY, 80));
+  return `<ul class="card" style="list-style:none;margin:0;padding:0;overflow:hidden">${list.slice(0, limit).map(d => `<li><details class="dl"><summary><span><span style="display:block;font-weight:500">${OBL[d.ob].client} de ${period(d.py, d.pm).toLowerCase()}</span><span class="small muted">Vence el ${dlong(d.due)}${d.est ? ' (fecha estimada)' : ''}</span></span>${d.done ? '<span class="badge s-a">Listo</span>' : '<span class="small q" style="color:var(--b700);white-space:nowrap">¿Qué es?</span>'}</summary><p class="small" style="margin-top:8px;color:var(--z700)">${OBL[d.ob].explain(period(d.py, d.pm).toLowerCase())}</p></details></li>`).join('')}</ul>`;
+}
+
+function vPortal() {
+  const r = reqOf(PC), inf = reqInfo(r);
+  const open = inf.state !== 'done';
+  return `<div class="rise" style="margin-bottom:20px"><h1>Hola, Lucía</h1><p class="muted" style="margin-top:4px">${inf.missing ? 'Subí lo que te pide el estudio. Podés sacarle una foto con el celular o subir el PDF.' : 'No tenés nada pendiente. Cuando el estudio te pida algo, te llega un mail y aparece acá.'}</p></div>
+  <section class="card preq rise" ${delay(1)}><header><h2>Noviembre 2026</h2><span class="small muted">Vence el ${dm(r.due)} · ${inf.ready} de ${inf.total} entregados</span></header>
+    <div class="prog" style="border-radius:0;height:6px" role="progressbar" aria-label="Avance del pedido" aria-valuemin="0" aria-valuemax="${inf.total}" aria-valuenow="${inf.ready}"><div style="width:${inf.ready / inf.total * 100}%;border-radius:0"></div></div>
+    ${r.items.map(it => { const s = itemStatus(it), d = it.docId && doc(it.docId);
+      const obs = s === 'o' ? d.notes.filter(n => n.kind === 'obs').at(-1) : null;
+      const canUp = s === 'p' || s === 'o' || s === 'r';
+      const ps = s === 'v' ? 'r' : s; // el cliente no ve "en revisión": ve "Recibido"
+      return `<div class="pitem"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:12px"><div><div style="font-weight:500">${esc(it.label)}${it.req ? '' : '<span class="muted" style="font-weight:400"> (si corresponde)</span>'}</div>${it.desc ? `<p class="small muted">${esc(it.desc)}</p>` : ''}</div>${badge(ps)}</div>
+      ${obs ? `<p class="note red"><strong>Hay que corregirlo:</strong> ${esc(obs.body)}</p>` : ''}
+      ${d ? `<p class="tiny muted">Subiste: <span style="text-decoration:underline">${esc(d.files.at(-1).name)}</span> el ${dm(d.files.at(-1).at)}</p>` : ''}
+      ${it.clientNote ? `<p class="tiny muted">Tu aclaración: “${esc(it.clientNote)}”</p>` : ''}
+      ${canUp ? `<div class="upl"><label class="btn ${s === 'p' ? '' : 'sec'} sm">${ic('upload')}${d ? 'Subir de nuevo' : 'Subir archivo'}<input type="file" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.csv,.zip" data-act="portal-upload" data-id="${it.id}"></label>
+        ${s !== 'r' ? (ui.portalNoteOpen[it.id] ? `<form data-form="pnote" data-id="${it.id}" class="row" style="flex:1 1 260px;flex-wrap:nowrap"><input type="text" name="body" placeholder="Ej.: Este mes no facturé" aria-label="Aclaración para el estudio" required><button class="btn sec sm">Enviar</button></form>` : `<button class="lnk small" data-act="pnote-open" data-id="${it.id}">Agregar una aclaración</button>`) : ''}
+        <span class="tiny muted" style="flex-basis:100%">PDF, foto, Excel o ZIP, hasta 20 MB.</span></div>` : ''}</div>`; }).join('')}
+  </section>
+  <section class="rise" ${delay(2)} style="margin-bottom:28px"><h2>Tus próximos vencimientos</h2><p class="small muted" style="margin:2px 0 10px">Las fechas salen del calendario de ARCA para tu CUIT. Tocá cada uno para ver qué es.</p>${portalDeadlines(3)}</section>
+  <section class="card pad rise" ${delay(3)}><h2>¿Dudas?</h2><p class="small muted" style="margin-top:4px">Tu contador es Pablo Ortiz. Escribile a pablo@estudioferreyra.demo o al 11 4321-0000.</p></section>`;
+}
+
+function vPortalVenc() {
+  return `<div class="rise" style="margin-bottom:16px"><h1>Tus vencimientos</h1><p class="muted" style="margin-top:4px">Sos monotributista categoría D y tu CUIT termina en 4. Te avisamos por mail tres días antes de la cuota.</p></div><div class="rise">${portalDeadlines(10)}</div>`;
+}
+
+function vPortalHist() {
+  const c = client(PC);
+  const past = [['Octubre 2026', '8 de noviembre', 4], ['Septiembre 2026', '6 de octubre', 4], ['Agosto 2026', '9 de septiembre', 4]];
+  const docs = S.docs.filter(d => d.clientId === c.id);
+  return `<div class="rise" style="margin-bottom:16px"><h1>Historial</h1><p class="muted" style="margin-top:4px">Los pedidos que ya completaste y todo lo que subiste.</p></div>
+  <div class="tw rise" style="margin-bottom:22px"><table class="stack"><thead><tr><th>Período</th><th>Completo el</th><th class="r">Documentos</th></tr></thead><tbody>${past.map(p => `<tr><td style="font-weight:500">${p[0]}</td><td>${p[1]}</td><td class="r num">${p[2]} de ${p[2]}</td></tr>`).join('')}</tbody></table></div>
+  <h2 class="rise" style="margin-bottom:10px">Documentos de este mes</h2>
+  <ul class="card rise list" style="padding:4px 16px">${docs.map(d => `<li><div class="li"><span><span style="display:block;font-weight:500">${esc(d.title)}</span><span class="small muted">${esc(d.files.at(-1).name)} · ${dm(d.files.at(-1).at)}</span></span>${badge(d.status === 'v' ? 'r' : d.status)}</div></li>`).join('')}</ul>`;
+}
+
+function vPortalCuenta() {
+  return `<div class="rise" style="margin-bottom:16px"><h1>Mi cuenta</h1><p class="muted" style="margin-top:4px">Lucía Gómez · lucia.gomez@ejemplo.demo</p></div>
+  <section class="card pad rise" style="margin-bottom:16px"><h2>Verificación en dos pasos</h2><p class="small muted" style="margin:6px 0 12px">Opcional para clientes. Suma un código del celular además de la contraseña.</p>
+  ${S.mfaPortal ? '<span class="badge s-a">Activada</span>' : ui.mfaSetup ? `<div class="row" style="align-items:flex-start;gap:18px"><svg viewBox="0 0 29 29" width="132" height="132" role="img" aria-label="Código QR de ejemplo" style="border:8px solid #fff;outline:1px solid var(--z200)">${qr()}</svg><form data-form="mfa" class="stackv" style="gap:8px;flex:1 1 220px"><p class="small">1. Escaneá el código con Google Authenticator u otra app.<br>2. Escribí el código de 6 números que te muestra.</p><div class="field"><label for="mfac">Código</label><input type="text" id="mfac" inputmode="numeric" maxlength="6" required placeholder="Cualquier código de 6 números" pattern="[0-9]{6}"></div><button class="btn sm" style="align-self:flex-start">Activar</button></form></div>` : '<button class="btn sec sm" data-act="mfa-setup">Activar verificación en dos pasos</button>'}</section>
+  <section class="card pad rise"><h2>Avisos por mail</h2><div class="stackv" style="gap:8px;margin-top:10px"><label class="chk"><input type="checkbox" checked> Cuando el estudio me pide documentación</label><label class="chk"><input type="checkbox" checked> Recordatorio si falta algo</label><label class="chk"><input type="checkbox" checked> Aviso antes de la cuota del monotributo</label></div></section>`;
+}
+function qr() { let s = '', x = 5; for (let i = 0; i < 29; i++) for (let j = 0; j < 29; j++) { x = (x * 1103515245 + 12345) & 0x7fffffff; const f = (a, b) => i >= a && i < a + 7 && j >= b && j < b + 7; const inF = f(0, 0) || f(0, 22) || f(22, 0); const on = inF ? ((i % 22 === 0 || i % 22 === 6 || j % 22 === 0 || j % 22 === 6) || (i % 22 >= 2 && i % 22 <= 4 && j % 22 >= 2 && j % 22 <= 4)) : (x >> 7) % 2; if (on) s += `<rect x="${j}" y="${i}" width="1" height="1"/>`; } return `<g fill="#1d2b2e">${s}</g>`; }
+
+/* ---------- ingreso ---------- */
+function vEntrar() {
+  return `${demoBar('')}<div class="auth"><div class="pick"><div class="rise"><p class="muted">Muestra navegable · Estudio Ferreyra &amp; Asociados (ficticio)</p><h1 style="margin-top:6px">Elegí cómo querés recorrer la plataforma</h1><p class="muted" style="margin-top:8px;max-width:640px">Podés entrar como el estudio contable o como uno de sus clientes. Los datos son inventados y lo que hagas (aprobar, subir, observar) se ve del otro lado. Nada se envía ni se guarda.</p></div>
+  <div class="picks">
+    <section class="card pc rise" ${delay(1)}><div class="ic">${ic('building')}</div><h2>Como el estudio</h2><p class="small muted">Marina Ferreyra, titular. Ve toda la cartera.</p><ul><li>Inicio con el resumen del mes</li><li>Pedidos mensuales y recordatorios</li><li>Revisar, aprobar u observar documentos</li><li>Vencimientos de ARCA por CUIT</li><li>Clientes, plantillas, equipo y métricas</li></ul><div class="acts"><a class="btn" href="#inicio">Entrar como estudio</a><a class="btn sec" href="#ingresar-estudio">Ver el ingreso con código</a></div></section>
+    <section class="card pc rise" ${delay(2)}><div class="ic">${ic('user')}</div><h2>Como cliente</h2><p class="small muted">Lucía Gómez, monotributista. Entra al portal desde el celular o la compu.</p><ul><li>Lo que le pide el estudio este mes</li><li>Subir archivos o fotos</li><li>Corregir un documento observado</li><li>Sus vencimientos explicados</li><li>Historial y su cuenta</li></ul><div class="acts"><a class="btn" href="#portal">Entrar como cliente</a><a class="btn sec" href="#ingresar-cliente">Ver el ingreso</a></div></section>
+  </div><p class="small muted rise" style="margin-top:18px">Tip: probá subir un archivo como cliente y después revisarlo como estudio desde Documentos.</p></div></div>`;
+}
+function vIngresar(who) {
+  const est = who === 'estudio';
+  return `${demoBar('')}<div class="auth"><div class="card authc rise"><div class="row" style="margin-bottom:18px"><div class="logo" style="background:var(--b700);color:#fff">EF</div><div><div style="font-weight:600">Estudio Ferreyra &amp; Asociados</div><div class="small muted">${est ? 'Ingreso del estudio' : 'Portal de clientes'}</div></div></div>
+  <h1 style="font-size:22px;margin-bottom:16px">Ingresar</h1>
+  <form data-form="login" data-who="${who}" class="stackv" style="gap:12px"><div class="field"><label for="lm">Email</label><input type="email" id="lm" value="${est ? 'marina@estudioferreyra.demo' : 'lucia.gomez@ejemplo.demo'}" required></div><div class="field"><label for="lp">Contraseña</label><input type="password" id="lp" value="contraseña-demo" required></div><button class="btn">Ingresar</button><a class="lnk small" href="#recuperar" data-act="toast" data-msg="Te llegaría un mail con un enlace para elegir una contraseña nueva.">Me olvidé la contraseña</a></form>
+  <p class="tiny muted" style="margin-top:16px">En la muestra los datos ya están completos: tocá Ingresar.</p></div></div>`;
+}
+function vCodigo() {
+  return `${demoBar('')}<div class="auth"><div class="card authc rise"><h1 style="font-size:22px">Código de verificación</h1><p class="small muted" style="margin-top:6px">Abrí la app de autenticación del celular y escribí el código de 6 números.</p>
+  <form data-form="otp"><div class="otp">${Array.from({length: 6}, (_, i) => `<input type="text" inputmode="numeric" maxlength="1" aria-label="Número ${i + 1}" value="${'482915'[i]}">`).join('')}</div><button class="btn" style="width:100%">Verificar</button></form>
+  <p class="tiny muted" style="margin-top:14px">El estudio siempre entra con dos pasos. Si perdés el celular, usás un código de recuperación.</p></div></div>`;
+}
+
+/* ---------- render y rutas ---------- */
+const app = document.getElementById('app');
+function render() {
+  const h = (location.hash.slice(1) || 'entrar');
+  const [base, ...rest] = h.split('-'); const arg = rest.join('-');
+  let html;
+  if (h === 'entrar') html = vEntrar();
+  else if (h === 'ingresar-estudio' || h === 'ingresar-cliente') html = vIngresar(arg);
+  else if (h === 'codigo') html = vCodigo();
+  else if (h.startsWith('portal')) html = portalShell(h, h === 'portal-vencimientos' ? vPortalVenc() : h === 'portal-historial' ? vPortalHist() : h === 'portal-cuenta' ? vPortalCuenta() : vPortal());
+  else {
+    const views = {inicio:vInicio, pedidos:vPedidos, documentos:vDocumentos, vencimientos:vVencimientos, metricas:vMetricas, clientes:vClientes, plantillas:vPlantillas, equipo:vEquipo, seguridad:vSeguridad};
+    let section = base, body;
+    if (h === 'cliente-nuevo') { section = 'clientes'; body = vClienteNuevo(); }
+    else if (base === 'pedido') { section = 'pedidos'; body = vPedido(arg); }
+    else if (base === 'documento') { section = 'documentos'; body = vDocumento(arg); }
+    else if (base === 'cliente') { section = 'clientes'; body = vCliente(arg); }
+    else body = (views[h] || notFound)();
+    html = studioShell(section, body);
+  }
+  const ae = document.activeElement, fid = ae && ae.id, sel = ae && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
+  app.innerHTML = html + (ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : '');
+  for (const t of app.querySelectorAll('table.stack')) { const hd = t.tHead && t.tHead.rows[0]; if (!hd) continue; for (const tr of t.tBodies[0].rows) { let i = 0; for (const td of tr.cells) { td.dataset.l = hd.cells[i]?.textContent || ''; i += td.colSpan; } } }
+  if (ui.lastRoute !== h) { ui.lastRoute = h; window.scrollTo(0, 0); }
+  else if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { if (sel) el.setSelectionRange(...sel); } catch (e) {} } }
+  document.title = 'Muestra navegable: plataforma para estudios contables';
+}
+let toastTimer;
+function toast(msg) { ui.toast = msg; render(); clearTimeout(toastTimer); toastTimer = setTimeout(() => { ui.toast = ''; render(); }, 3600); }
+const go = h => { if (location.hash.slice(1) === h) render(); else location.hash = h; };
+
+window.addEventListener('hashchange', () => { ui.drawer = false; ui.observe = false; ui.mfaSetup = false; render(); });
+
+/* ---------- acciones ---------- */
+function addVersion(d, name, by, source) {
+  d.files.push({name, size:'1,2 MB', at:TODAY, by}); d.status = 'r'; d.source = source;
+  d.history.push({at:TODAY, by, text:source === 'portal' ? 'Subió una versión nueva desde el portal' : 'El estudio subió una versión nueva'});
+}
+app.addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-go]');
+  if (tr && !e.target.closest('a,button,select,input,label')) { go(tr.dataset.go); return; }
+  const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'INPUT' || el.tagName === 'SELECT') return;
+  const a = el.dataset.act, id = el.dataset.id;
+  const acts = {
+    reset: () => { S = seed(); for (const k of seedDone) S.done.add(k); Object.assign(ui, {docFilter:'todos', reqFilter:'todos', clientQ:'', clientReg:'todos', dlFilter:'todos', docQ:'', portalNoteOpen:{}}); toast('Listo: la muestra volvió al estado inicial.'); },
+    drawer: () => { ui.drawer = true; render(); document.querySelector('.drawer .icon-btn')?.focus(); },
+    'drawer-close': () => { ui.drawer = false; render(); },
+    reqf: () => { ui.reqFilter = el.dataset.v; render(); },
+    docf: () => { ui.docFilter = el.dataset.v; render(); },
+    dlf: () => { ui.dlFilter = el.dataset.v; render(); },
+    clf: () => { ui.clientReg = el.dataset.v; render(); },
+    'remind-all': () => { const n = S.requests.filter(r => reqInfo(r).state === 'waiting').length; toast(`Se mandaría un recordatorio por mail a ${n} clientes. En la muestra no se envía nada.`); },
+    remind: () => toast(`Se mandaría un recordatorio a ${client(id).email}. En la muestra no se envía nada.`),
+    'new-month': () => toast('El 1/12 se crean solos con la plantilla de cada cliente, y les llega un mail. En la muestra no se crean.'),
+    na: () => { const it = S.requests.flatMap(r => r.items).find(i => i.id === id); it.na = !it.na; render(); },
+    'start-review': () => { const d = doc(id); d.status = 'v'; d.history.push({at:TODAY, by:'Marina Ferreyra', text:'Empezó la revisión'}); render(); },
+    'observe-open': () => { ui.observe = true; render(); document.getElementById('obs')?.focus(); },
+    'observe-cancel': () => { ui.observe = false; render(); },
+    reopen: () => { const d = doc(id); d.status = 'v'; d.history.push({at:TODAY, by:'Marina Ferreyra', text:'Volvió a revisión'}); render(); },
+    download: () => toast('En la plataforma se descarga el archivo original. En la muestra no hay archivos reales.'),
+    dl: () => { const k = el.dataset.k; S.done.has(k) ? S.done.delete(k) : S.done.add(k); render(); },
+    'upload-for': () => toast('Se elige el archivo y a qué pedido corresponde. Probalo desde un documento con “Subir nueva versión”.'),
+    'tpl-del': () => { const t = S.templates.find(x => x.id === id); t.items.splice(Number(el.dataset.i), 1); toast('Quitado. Se deja de pedir desde el próximo mes.'); },
+    'inv-del': () => { S.invites = S.invites.filter(i => i.id !== id); toast('Invitación cancelada.'); },
+    'logout-others': () => { S.otherSessions = 0; toast('Se cerraron las otras sesiones.'); },
+    'pnote-open': () => { ui.portalNoteOpen[id] = true; render(); },
+    'mfa-setup': () => { ui.mfaSetup = true; render(); },
+    toast: () => { e.preventDefault(); toast(el.dataset.msg); },
+  };
+  if (acts[a]) { if (el.tagName === 'A' && a !== 'toast') e.preventDefault(); acts[a](); }
+});
+app.addEventListener('keydown', e => {
+  const tr = e.target.closest && e.target.closest('tr[data-go]');
+  if (e.key === 'Escape' && ui.drawer) { ui.drawer = false; render(); }
+});
+app.addEventListener('input', e => {
+  const a = e.target.dataset.act;
+  if (a === 'docq') { ui.docQ = e.target.value; render(); }
+  if (a === 'clq') { ui.clientQ = e.target.value; render(); }
+});
+app.addEventListener('change', e => {
+  const t = e.target, a = t.dataset.act;
+  if (a === 'role') { const m = member(t.dataset.id); m.role = t.value; toast(`${m.name} ahora es ${ROLES[m.role]}.`); }
+  if (a === 'portal-upload' && t.files.length) {
+    const it = reqOf(PC).items.find(i => i.id === t.dataset.id), f = t.files[0];
+    if (f.size > 20 * 1024 * 1024) { toast('El archivo supera los 20 MB.'); return; }
+    if (it.docId) addVersion(doc(it.docId), f.name, 'Lucía Gómez', 'portal');
+    else { const d = {id:`d${S.docs.length + 1}`, clientId:PC, itemId:it.id, title:it.label, cat:it.cat, period:'Noviembre 2026', status:'r', source:'portal', files:[{name:f.name, size:`${Math.max(0.1, f.size / 1048576).toFixed(1).replace('.', ',')} MB`, at:TODAY, by:'Lucía Gómez'}], notes:[], history:[{at:TODAY, by:'Lucía Gómez', text:'Lo subió desde el portal'}]}; S.docs.push(d); it.docId = d.id; }
+    toast('¡Listo! El estudio ya lo puede ver. (Pasá a "Ver como estudio" → Documentos para revisarlo.)');
+  }
+  if (a === 'studio-upload' && t.files.length) { addVersion(doc(t.dataset.id), t.files[0].name, 'Marina Ferreyra', 'estudio'); toast('Versión nueva cargada.'); }
+});
+app.addEventListener('submit', e => {
+  const f = e.target; if (!f.dataset.form) return;
+  e.preventDefault();
+  const fd = Object.fromEntries(new FormData(f)), id = f.dataset.id;
+  const k = f.dataset.form;
+  if (k === 'login') { go(f.dataset.who === 'estudio' ? 'codigo' : 'portal'); return; }
+  if (k === 'otp') { go('inicio'); return; }
+  if (k === 'approve') { const d = doc(id); d.status = 'a'; d.history.push({at:TODAY, by:'Marina Ferreyra', text:'Aprobado'}); if (fd.body?.trim()) d.notes.push({by:'Marina Ferreyra', body:fd.body.trim(), at:TODAY, kind:'com'}); toast('Documento aprobado.'); return; }
+  if (k === 'observe') { const d = doc(id); d.status = 'o'; d.notes.push({by:'Marina Ferreyra', body:fd.body.trim(), at:TODAY, kind:'obs'}); d.history.push({at:TODAY, by:'Marina Ferreyra', text:'Observado'}); ui.observe = false; toast(d.clientId === PC ? 'Observado. Lucía lo ve en su portal: probá "Ver como cliente".' : 'Observado. Al cliente le llegaría un mail con lo que hay que corregir.'); return; }
+  if (k === 'comment') { doc(id).notes.push({by:'Marina Ferreyra', body:fd.body.trim(), at:TODAY, kind:'com'}); render(); return; }
+  if (k === 'client-new') {
+    const nid = `c${S.clients.length + 1}`;
+    const tpl = fd.regime === 'MONOTRIBUTO' ? ['mono'] : fd.person === 'JURIDICA' ? ['soc'] : ['ri']; if (fd.emp) tpl.push('emp');
+    S.clients.push({id:nid, name:fd.name.trim(), cuit:fd.cuit.trim(), person:fd.person, regime:fd.regime, cat:fd.cat, emp:!!fd.emp, activity:fd.activity, resp:'m1', email:fd.email, phone:fd.phone, iibb:fd.iibb, status:'ACTIVE', tpl, notes:fd.notes, portal:[], created:TODAY});
+    ui.lastRoute = ''; go(`cliente-${nid}`); setTimeout(() => toast('Cliente creado. Se le van a pedir documentos desde el próximo mes.'), 30); return;
+  }
+  if (k === 'client-edit') { const c = client(id); Object.assign(c, {name:fd.name.trim(), cuit:fd.cuit.trim(), person:fd.person, regime:fd.regime, cat:fd.cat, emp:!!fd.emp, activity:fd.activity, email:fd.email, phone:fd.phone, iibb:fd.iibb, notes:fd.notes, status:fd.status}); toast('Cambios guardados.'); return; }
+  if (k === 'portal-invite') { client(id).portal.push({name:fd.email.split('@')[0], email:fd.email, active:false}); toast(`Invitación enviada a ${fd.email} (en la muestra no sale ningún mail).`); return; }
+  if (k === 'assign') { client(id).resp = fd.resp; toast('Responsable actualizado.'); return; }
+  if (k === 'tpl-add') { S.templates.find(t => t.id === id).items.push({label:fd.label.trim(), cat:fd.cat, req:!fd.opt}); toast('Agregado. Se pide desde el próximo mes.'); return; }
+  if (k === 'invite') { S.invites.push({id:`i${Date.now()}`, email:fd.email, role:fd.role, sent:TODAY}); toast(`Invitación enviada a ${fd.email} (en la muestra no sale ningún mail).`); return; }
+  if (k === 'pwd') { f.reset(); toast('Contraseña cambiada (en la muestra no se guarda).'); return; }
+  if (k === 'pnote') { const it = reqOf(PC).items.find(i => i.id === id); it.clientNote = fd.body.trim(); ui.portalNoteOpen[id] = false; toast('Aclaración enviada al estudio.'); return; }
+  if (k === 'mfa') { S.mfaPortal = true; ui.mfaSetup = false; toast('Verificación en dos pasos activada.'); return; }
+});
+
+render();
+}
+</script>
+</body>
+</html>
