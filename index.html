@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Muestras: plataforma para estudios contables</title>
+<style>
+  :root { --brand:#0d4950; --brand-2:#0f5c66; --ink:#18181b; --muted:#52525b; --line:#e4e4e7; --bg:#f6f7f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  header { background:var(--brand); color:#fff; padding:40px 20px 56px; }
+  .wrap { max-width:880px; margin:0 auto; }
+  header h1 { margin:0 0 8px; font-size:clamp(1.5rem,4vw,2.1rem); font-weight:600; }
+  header p { margin:0; opacity:.85; max-width:620px; }
+  main { margin-top:-32px; padding:0 20px 48px; }
+  .cards { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+  a.card { display:flex; flex-direction:column; gap:8px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px; text-decoration:none; color:inherit; box-shadow:0 1px 2px rgba(0,0,0,.04); transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  a.card:hover, a.card:focus-visible { transform:translateY(-2px); box-shadow:0 8px 24px rgba(13,73,80,.12); border-color:var(--brand-2); outline:none; }
+  .tag { align-self:flex-start; font-size:.75rem; font-weight:600; color:var(--brand); background:#e6f0f1; border-radius:999px; padding:2px 10px; }
+  a.card h2 { margin:0; font-size:1.15rem; font-weight:600; }
+  a.card p { margin:0; color:var(--muted); font-size:.95rem; }
+  .go { margin-top:auto; padding-top:8px; color:var(--brand-2); font-weight:600; font-size:.95rem; }
+  .note { margin-top:28px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--brand-2); border-radius:8px; padding:14px 16px; color:var(--muted); font-size:.92rem; }
+  footer { color:var(--muted); font-size:.8rem; text-align:center; padding:0 20px 32px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Plataforma para estudios contables</h1>
+  <p>Muestras navegables: entrá como el estudio o como un cliente desde el portal y recorré la plataforma. Todo funciona en el navegador, sin crear cuenta.</p>
+</div></header>
+<main><div class="wrap">
+  <div class="cards">
+    <a class="card" href="muestra-navegable-movimientos.html">
+      <span class="tag">Más completa</span>
+      <h2>Muestra con ingresos y gastos</h2>
+      <p>Todo lo de la muestra general más el módulo de movimientos: bandeja de comprobantes, libro, revisión, categorías y carga desde el portal del cliente.</p>
+      <span class="go">Abrir muestra →</span>
+    </a>
+    <a class="card" href="muestra-navegable.html">
+      <span class="tag">General</span>
+      <h2>Muestra general</h2>
+      <p>Clientes, pedidos de documentación, documentos, vencimientos, equipo y el portal del cliente, en la compu y en el celu.</p>
+      <span class="go">Abrir muestra →</span>
+    </a>
+  </div>
+  <p class="note"><strong>Datos ficticios.</strong> El estudio, los clientes, las personas, los CUIT y los montos de estas muestras son inventados. Los cambios que hagas quedan sólo en tu navegador y se borran al recargar o con el botón Reiniciar.</p>
+</div></main>
+<footer>Muestra en desarrollo</footer>
+</body>
+</html>
